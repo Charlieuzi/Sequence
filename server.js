@@ -18,10 +18,12 @@ const RK=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const GT=['GSW','GDB','GJT','GTR','GBL','GEQ','GHS','GRK','GPF','GDC'],SY={S:'♠',H:'♥',D:'♦',C:'♣'};let TM=null,BT=null;
 const mkDeck=()=>{const d=[];for(let k=0;k<2;k++)for(const s of 'SHDC')for(const r of RK)d.push(r+s);if(G.mode==='caos')d.push(...GT.filter(t=>G.cfg.g[t]).flatMap(t=>Array(G.cfg.c).fill(t)));return d};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const fresh=()=>({sq:[],np:[],pend:[],after:null,cfg:{g:Object.fromEntries(GT.map(t=>[t,true])),e:{quake:true,panic:true,blind:true,rot:true},c:1,r:2,w:0,d:2},ban:null,banT:0,fake:{},mode:'clasico',bq:[],panic:0,tc:0,gu:false,dbl:0,blind:false,on:false,fx:null,tn:[null,null,null],ev:null,phase:'lobby',players:{},order:[],ti:0,chips:Array(100).fill(null),locked:Array(100).fill(false),deck:[],disc:[],seqs:[0,0,0],last:null,log:'',winner:null,dead:false,act:[],need:2});
+const fresh=()=>({hist:[],sq:[],np:[],pend:[],after:null,cfg:{g:Object.fromEntries(GT.map(t=>[t,true])),e:{quake:true,panic:true,blind:true,rot:true},c:1,r:2,w:0,d:2},ban:null,banT:0,fake:{},mode:'clasico',bq:[],panic:0,tc:0,gu:false,dbl:0,blind:false,on:false,fx:null,tn:[null,null,null],ev:null,phase:'lobby',players:{},order:[],ti:0,chips:Array(100).fill(null),locked:Array(100).fill(false),deck:[],disc:[],seqs:[0,0,0],last:null,log:'',winner:null,dead:false,act:[],need:2});
 let EV=0,G=fresh();
 const me=s=>G.players[s.data.pid];
 const cur=s=>{const p=G.players[s.data.pid];return p&&G.phase==='play'&&G.order[G.ti]===p.id&&!G.pend.length?p:null};
+let HID=0;const H=(t,ic,x,at)=>{const e={id:++HID,t,ic,x};if(at==null||at>=G.hist.length)G.hist.push(e);else G.hist.splice(at,0,e);if(G.hist.length>80)G.hist.shift()};
+const tnm=t=>G.tn[t]||TN[t],lab=c=>c==='FREE'?'★':c.slice(0,-1)+(SY[c.slice(-1)]||'');
 const tell=(id,m)=>{for(const x of io.sockets.sockets.values())if(x.data.pid===id)x.emit('toast',m)};
 const draw=()=>{if(!G.deck.length){G.deck=shuffle(G.disc);G.disc=[]}return G.deck.pop()};
 function addBot(){const hs=Object.values(G.players).filter(p=>!p.bot),bt=[0,1,2].find(t=>t!==hs[0].team);G.tn[bt]='Máquina';G.players.bot={id:'bot',name:'🤖 Máquina',team:bt,hand:[],on:true,bot:true}}
@@ -36,7 +38,7 @@ function start(){
   const hs=6;
   ps.forEach(p=>p.hand=[]);
   o.forEach(id=>{for(let k=0;k<hs;k++)G.players[id].hand.push(G.deck.pop())});
-  G.phase='play';G.log='¡Comienza la partida!';begin();
+  G.phase='play';G.log='¡Comienza la partida!';H(null,'🎮',`¡Comienza la partida! Gana quien haga ${G.need} secuencia${G.need>1?'s':''}`);begin();
 }
 function reset(){const p=G.players,t=G.tn,m=G.mode,cf=G.cfg;clearTimeout(TM);clearTimeout(BT);if(p.bot){t[p.bot.team]=null;delete p.bot}G=fresh();for(const id in p){p[id].hand=[];p[id].rk=0;p[id].low=0;p[id].owe=0}G.players=p;G.tn=t;G.mode=m;G.cfg=cf}
 const DIRS=[[0,1],[1,0],[1,1],[1,-1]];
@@ -49,7 +51,7 @@ function seqCheck(cell,t){
     for(let s=0;s+5<=line.length;s++){
       const w=line.slice(s,s+5);
       if(!w.includes(cell)||G.sq.some(q=>q.t===t&&w.filter(i=>q.cells.includes(i)).length>1))continue;
-      const q={t,cells:w};G.sq.push(q);G.np.push(q);G.seqs[t]++;n++;ec.push(...w);break;
+      const q={t,cells:w};G.sq.push(q);G.np.push(q);G.seqs[t]++;n++;ec.push(...w);H(t,'⭐',`¡SEQUENCE de ${tnm(t)}! (${G.seqs[t]}/${G.need})`);break;
     }
   }
   if(n)G.ev={id:++EV,team:t,cells:ec};return n;
@@ -61,37 +63,42 @@ const valid=(p,card)=>{const r=[];if(!NRM.test(card)||(G.ban&&card.endsWith(G.ba
   if(card==='JD'||card==='JC'){if(b!=='FREE'&&c==null)r.push(i)}
   else if(card[0]==='J'){if(c!=null&&c!==p.team&&!G.locked[i])r.push(i)}
   else if(card[0]!=='G'&&b===card&&c==null)r.push(i)});return r};
-function chkWin(){for(const t of G.act)if(G.seqs[t]>=G.need){G.phase='over';G.winner=t;clearTimeout(TM);clearTimeout(BT);G.dl=0;return true}return false}
+function chkWin(){for(const t of G.act)if(G.seqs[t]>=G.need){G.phase='over';G.winner=t;clearTimeout(TM);clearTimeout(BT);G.dl=0;H(t,'🏆',`¡${tnm(t)} gana la partida!`);return true}return false}
 function timer(){clearTimeout(TM);G.dl=0;if(G.on&&G.phase==='play'){G.dl=Date.now()+12000;TM=setTimeout(auto,12000)}}
-function begin(){const id=G.order[G.ti],cp=G.players[id];if(!cp.hand.length){const n=draw();if(n)cp.hand.push(n)}G.blind=G.bq.includes(id);if(G.blind)G.bq.splice(G.bq.indexOf(id),1);G.on=G.panic>0;if(G.on)G.panic--;timer();clearTimeout(BT);if(G.phase==='play'&&cp.bot)BT=setTimeout(botTurn,BMS())}
-function next(){const q0=G.players[G.order[G.ti]];if(q0.rk>0&&--q0.rk===0){q0.hand=q0.hand.filter(c=>c!=='RK');refill(q0);G.log+=` · 🪨 se desintegró la piedra de ${q0.name}`}if(G.mode==='caos'){if(q0.hand.length<6){q0.low=(q0.low||0)+1;if(q0.low>=2){let k=0;while(q0.hand.length<6){const n=draw();if(!n)break;q0.hand.push(n);k++}q0.low=0;if(k){G.log+=` · 🃏 ${q0.name} jala ${k} carta${k>1?'s':''} y vuelve a 6`;tell(q0.id,`🃏 Jalas ${k} carta${k>1?'s':''} y vuelves a tener 6`)}}}else q0.low=0}
+function begin(){const id=G.order[G.ti],cp=G.players[id];if(!cp.hand.length){const n=draw();if(n)cp.hand.push(n)}G.blind=G.bq.includes(id);if(G.blind){G.bq.splice(G.bq.indexOf(id),1);shuffle(cp.hand);H(cp.team,'🙈',`${cp.name} juega a ciegas: sus cartas se barajaron`)}G.on=G.panic>0;if(G.on)G.panic--;timer();clearTimeout(BT);if(G.phase==='play'&&cp.bot)BT=setTimeout(botTurn,BMS())}
+function next(){const q0=G.players[G.order[G.ti]];if(q0.rk>0&&--q0.rk===0){q0.hand=q0.hand.filter(c=>c!=='RK');refill(q0);G.log+=` · 🪨 se desintegró la piedra de ${q0.name}`;H(q0.team,'🪨',`Se desintegró la piedra de ${q0.name}`)}if(G.mode==='caos'){if(q0.hand.length<6){q0.low=(q0.low||0)+1;if(q0.low>=2){let k=0;while(q0.hand.length<6){const n=draw();if(!n)break;q0.hand.push(n);k++}q0.low=0;if(k){G.log+=` · 🃏 ${q0.name} jala ${k} carta${k>1?'s':''} y vuelve a 6`;H(q0.team,'🃏',`${q0.name} jala ${k} carta${k>1?'s':''} y vuelve a tener 6`);tell(q0.id,`🃏 Jalas ${k} carta${k>1?'s':''} y vuelves a tener 6`)}}}else q0.low=0}
   if(G.banT>0&&--G.banT===0)G.ban=null;G.ti=(G.ti+1)%G.order.length;G.dead=false;G.gu=false;G.dbl=0;G.tc++;
   if(G.mode==='caos'&&G.tc%(G.cfg.r*G.order.length)===0){spin();if(G.phase==='over'){clearTimeout(TM);G.dl=0;return}}
   begin()}
 function quake(){const cs=[];G.chips.forEach((c,i)=>c!=null&&!G.locked[i]&&cs.push(i));shuffle(cs);const w=cs.slice(0,3);if(w.length<2)return[];
   const v=w.map(i=>G.chips[i]),f=w.map(i=>G.fake[i]);w.forEach((i,j)=>{G.chips[i]=v[(j+1)%w.length];G.fake[i]=f[(j+1)%w.length]});w.forEach(i=>seqCheck(i,G.chips[i]));return w}
-function spin(){const es=['quake','panic','blind','rot'].filter(x=>G.cfg.e[x]);if(!es.length)return;const pool=es.length>1?es.filter(x=>x!==G.lastEv):es,Wt={quake:3,panic:3,blind:3,rot:1};let rr=Math.random()*pool.reduce((a,x)=>a+Wt[x],0);const e=pool.find(x=>(rr-=Wt[x])<0)||pool[0],n=G.order.length;G.lastEv=e;let ic,t,cells=[];
+function spin(){const es=['quake','panic','blind','rot'].filter(x=>G.cfg.e[x]);if(!es.length)return;const pool=es.length>1?es.filter(x=>x!==G.lastEv):es,Wt={quake:3,panic:3,blind:3,rot:1};let rr=Math.random()*pool.reduce((a,x)=>a+Wt[x],0);const e=pool.find(x=>(rr-=Wt[x])<0)||pool[0],n=G.order.length;G.lastEv=e;let ic,t,cells=[];const h0=G.hist.length;
   if(e==='quake'){ic='🌋';t='¡TERREMOTO! 3 fichas cambian de lugar';cells=quake()}
   else if(e==='panic'){ic='⏰';t='¡RELOJ DE PÁNICO! 12 segundos por turno esta ronda';G.panic=n}
   else if(e==='blind'){ic='🙈';t='¡A CIEGAS PARA TODOS! Esta ronda juegan a ciegas';G.bq=[...G.order]}
   else{ic='🔁';t='¡ROTACIÓN! Todos pasan su mano al siguiente';const hs=G.order.map(id=>G.players[id].hand);G.order.forEach((id,i)=>G.players[id].hand=hs[(i+1)%n]);G.order.forEach(id=>fixRk(G.players[id]))}
-  G.log='🎡 '+t;G.fx={id:++EV,ic,t,k:'roulette',cells};if(chkWin())G.np=[];else settle()}
-function lockDc(q,i){G.locked[i]=true;q.dc=i;G.log+=` · ⭐ doble ficha en ${BOARD[i]}`}
+  G.log='🎡 '+t;G.fx={id:++EV,ic,t,k:'roulette',e,cells};H(null,'🎡',e==='quake'?`Ruleta: ¡TERREMOTO! Cambiaron de lugar las fichas de ${cells.map(i=>lab(BOARD[i])).join(', ')||'ningún lugar'}`:`Ruleta: ${t}`,h0);if(chkWin())G.np=[];else settle()}
+function lockDc(q,i){G.locked[i]=true;q.dc=i;G.log+=` · ⭐ doble ficha en ${BOARD[i]}`;H(q.t,'🔒',`Ficha doble fijada en ${lab(BOARD[i])}`)}
 function finishPend(){if(G.pend.length)return;const a=G.after;G.after=null;if(a==='next')next();else if(a==='timer')timer()}
 function settle(){const cp=G.players[G.order[G.ti]];
   for(const q of G.np){if(cp&&cp.team===q.t)G.pend.push(q);else{const c=q.cells.filter(i=>BOARD[i]!=='FREE');lockDc(q,c[Math.random()*c.length|0])}}
   G.np=[]}
 function doPlay(p,card,cell,tag){
-  const k=p.hand.indexOf(card);if(k<0||!valid(p,card).includes(cell))return false;let v,trap=false;const lost=[];
+  const k=p.hand.indexOf(card);if(k<0||!valid(p,card).includes(cell))return false;let v,trap=false,own=null;const lost=[];
   if(G.mode==='clasico')for(const q of Object.values(G.players))if(q!==p&&q.owe){q.owe=0;lost.push(q)}
   if(card==='JD'||card==='JC'){G.chips[cell]=p.team;v='usó comodín '}
-  else if(card[0]==='J'){trap=!!G.fake[cell];G.chips[cell]=null;delete G.fake[cell];v='quitó ficha con '}
+  else if(card[0]==='J'){own=G.chips[cell];trap=!!G.fake[cell];G.chips[cell]=null;delete G.fake[cell];v='quitó ficha con '}
   else{G.chips[cell]=p.team;v='puso '}
   p.hand.splice(k,1);G.disc.push(card);
   G.last={cell,pid:p.id};G.log=`${p.name} (${G.tn[p.team]}) ${v}${card}${tag||''}`;
   if(lost.length){G.log+=` · 😬 ${lost.map(q=>q.name).join(', ')} no jaló: una carta menos`;lost.forEach(q=>tell(q.id,'😬 No jalaste a tiempo: te quedas con una carta menos'))}
+  {const tg=tag===' ⏰'?' ⏰ (se acabó el tiempo)':tag===' 🙈'?' 🙈 (a ciegas)':'';
+  if(card==='JD'||card==='JC')H(p.team,'🃏',`${p.name} usó el comodín ${lab(card)} y puso ficha en ${lab(BOARD[cell])}${tg}`);
+  else if(card[0]==='J')H(p.team,'🗑️',`${p.name} quitó una ficha de ${tnm(own)} en ${lab(BOARD[cell])} con ${lab(card)}${tg}`);
+  else H(p.team,'📍',`${p.name} puso ficha en ${lab(card)}${tg}`);
+  if(lost.length)H(null,'😬',`${lost.map(q=>q.name).join(', ')} no jaló: una carta menos`)}
   const more=G.dbl===2;if(G.dbl>0)G.dbl--;
-  if(!more){if(G.mode==='clasico')p.owe=1;else refill(p)}if(trap)G.fx={id:++EV,ic:'🤡',t:`${p.name} cayó en la trampa: ¡era un holograma!`,k:'decoy',cells:[cell]};
+  if(!more){if(G.mode==='clasico')p.owe=1;else refill(p)}if(trap){G.fx={id:++EV,ic:'🤡',t:`${p.name} cayó en la trampa: ¡era un holograma!`,k:'decoy',cells:[cell]};H(null,'🤡',`${p.name} cayó en la trampa: ¡era una ficha holograma!`)}
   if(G.chips[cell]!=null&&seqCheck(cell,p.team))G.log+=' ¡SEQUENCE!';
   if(chkWin()){G.np=[];return true}
   settle();if(more)G.log+=' · ¡otra ficha!';G.after=more?'timer':'next';finishPend();
@@ -100,9 +107,9 @@ function auto(){const p=G.players[G.order[G.ti]];if(!p||G.phase!=='play')return;
   const mv=[];p.hand.forEach(c=>valid(p,c).forEach(i=>mv.push([c,i])));
   if(mv.length){const[c,i]=mv[Math.random()*mv.length|0];doPlay(p,c,i,' ⏰')}
   else{const dc=p.hand.find(c=>NRM.test(c)&&!G.dead&&!valid(p,c).length);
-    if(dc){p.hand.splice(p.hand.indexOf(dc),1);G.disc.push(dc);refill(p);G.dead=true;return auto()}
+    if(dc){p.hand.splice(p.hand.indexOf(dc),1);G.disc.push(dc);refill(p);G.dead=true;H(p.team,'♻️',`${p.name} descartó carta muerta ${lab(dc)}`);return auto()}
     if(G.dbl===1){refill(p)}
-    G.log=`${p.name} se quedó sin tiempo ⏰`;next()}
+    G.log=`${p.name} se quedó sin tiempo ⏰`;H(p.team,'⏰',`${p.name} se quedó sin tiempo`);next()}
   bc()}
 const VM=[0,1,4,16,90,1000],VB=[0,1,3,12,800],BMS=()=>process.env.BOT_FAST?4:900+Math.random()*1100;let W5c=null;
 const win5=cell=>{if(!W5c){W5c=[];for(let c=0;c<100;c++){const r0=c/10|0,c0=c%10,o=[];for(const[dr,dc]of DIRS)for(let k=0;k<5;k++){const sr=r0-dr*k,sc=c0-dc*k,er=sr+dr*4,ec=sc+dc*4;if(sr<0||sr>9||sc<0||sc>9||er<0||er>9||ec<0||ec>9)continue;o.push(Array.from({length:5},(_,j)=>(sr+dr*j)*10+sc+dc*j))}W5c.push(o)}}return W5c[cell]};
@@ -126,15 +133,15 @@ function botPick(p){const d=G.cfg.d||2,nz=d===1?30:d===2?3:.4,mv=[];
   if(d===1&&Math.random()<.7)return mv[Math.random()*mv.length|0];
   mv.sort((a,b)=>b[2]-a[2]);return d===2&&mv.length>1&&Math.random()<.15?mv[1]:mv[0]}
 function botTurn(){const p=G.players[G.order[G.ti]];if(G.phase!=='play'||!p||!p.bot||G.pend.length)return;
-  for(let g=0;g<8;g++){const dc=p.hand.find(c=>NRM.test(c)&&!valid(p,c).length);if(!dc)break;p.hand.splice(p.hand.indexOf(dc),1);G.disc.push(dc);refill(p);G.log=`${p.name} descartó carta muerta ${dc}`}
+  for(let g=0;g<8;g++){const dc=p.hand.find(c=>NRM.test(c)&&!valid(p,c).length);if(!dc)break;p.hand.splice(p.hand.indexOf(dc),1);G.disc.push(dc);refill(p);G.log=`${p.name} descartó carta muerta ${dc}`;H(p.team,'♻️',`${p.name} descartó carta muerta ${lab(dc)}`)}
   const mv=botPick(p);
-  if(!mv||!doPlay(p,mv[0],mv[1])){G.log=`${p.name} no tiene jugadas`;next();return bc()}
+  if(!mv||!doPlay(p,mv[0],mv[1])){G.log=`${p.name} no tiene jugadas`;H(p.team,'⏭️',`${p.name} no tiene jugadas y pasa`);next();return bc()}
   if(G.phase==='play'){while(G.pend.length){const q=G.pend.shift(),c=q.cells.filter(i=>BOARD[i]!=='FREE');lockDc(q,c[Math.random()*c.length|0])}finishPend()}
   bc()}
 const nxt=()=>{const n=G.cfg.r*(G.order.length||1);return n-G.tc%n};
 const view=s=>{
   const p=G.players[s.data.pid],ps=G.order.length?G.order.map(id=>G.players[id]):Object.values(G.players);
-  return{url:`http://${ip}:${PORT}`,phase:G.phase,board:BOARD,chips:G.chips,locked:G.locked,players:ps.map(q=>({id:q.id,name:q.name,team:q.team,n:q.hand.length,on:q.on,bot:!!q.bot,ow:q.owe?1:0})),dk:G.deck.length,owe:p?p.owe||0:0,tn:G.tn,ev:G.ev,turn:G.order[G.ti],seqs:G.seqs,act:G.act,need:G.need,last:G.last,log:G.log,winner:G.winner,dead:G.dead,mode:G.mode,nx:nxt(),pd:G.pend.length?{t:G.pend[0].t,cells:G.pend[0].cells}:null,vids:VIDS,dl:G.dl?Math.max(0,G.dl-Date.now()):0,dbl:G.dbl,fx:G.fx,bl:G.blind?G.order[G.ti]:null,ban:G.ban,cfg:G.cfg,rk:p?p.rk||0:0,fk:p?Object.keys(G.fake).filter(i=>G.fake[i]&&G.chips[i]===p.team).map(Number):[],sq:G.sq.map(q=>({t:q.t,cells:q.cells})),hand:p?(G.blind&&G.order[G.ti]===p.id?p.hand.map(c=>c[0]==='G'?c:'?'):p.hand):undefined};
+  return{url:`http://${ip}:${PORT}`,phase:G.phase,board:BOARD,chips:G.chips,locked:G.locked,players:ps.map(q=>({id:q.id,name:q.name,team:q.team,n:q.hand.length,on:q.on,bot:!!q.bot,ow:q.owe?1:0})),dk:G.deck.length,owe:p?p.owe||0:0,tn:G.tn,ev:G.ev,turn:G.order[G.ti],seqs:G.seqs,act:G.act,need:G.need,last:G.last,log:G.log,winner:G.winner,dead:G.dead,mode:G.mode,nx:nxt(),pd:G.pend.length?{t:G.pend[0].t,cells:G.pend[0].cells}:null,vids:VIDS,dl:G.dl?Math.max(0,G.dl-Date.now()):0,dbl:G.dbl,fx:G.fx,bl:G.blind?G.order[G.ti]:null,ban:G.ban,cfg:G.cfg,rk:p?p.rk||0:0,fk:p?Object.keys(G.fake).filter(i=>G.fake[i]&&G.chips[i]===p.team).map(Number):[],sq:G.sq.map(q=>({t:q.t,cells:q.cells})),hist:p?undefined:G.hist.slice(-60),hand:p?(G.blind&&G.order[G.ti]===p.id?p.hand.map(c=>c[0]==='G'?c:'?'):p.hand):undefined};
 };
 const bc=()=>{for(const s of io.sockets.sockets.values())s.emit('state',view(s))};
 io.on('connection',s=>{
@@ -173,16 +180,16 @@ io.on('connection',s=>{
   s.on('play',d=>{const p=cur(s);if(!p||!d||G.blind)return s.emit('toast','No puedes jugar ahora');if(doPlay(p,d.card,+d.cell))bc();else s.emit('toast','Jugada no válida')});
   s.on('blind',i=>{const p=cur(s);if(!p||!G.blind)return;const card=p.hand[+i];if(!card||card[0]==='G')return;if(card==='RK'){G.log=`${p.name} tocó una piedra 🪨`;return bc()}
     const v=valid(p,card);
-    if(!v.length){p.hand.splice(+i,1);G.disc.push(card);refill(p);G.log=`${p.name}: ${card} no tenía jugada, se descarta 🙈`;return bc()}
+    if(!v.length){p.hand.splice(+i,1);G.disc.push(card);refill(p);G.log=`${p.name}: ${card} no tenía jugada, se descarta 🙈`;H(p.team,'♻️',`${p.name} descartó ${lab(card)} (sin jugada, a ciegas)`);return bc()}
     doPlay(p,card,v[Math.random()*v.length|0],' 🙈');bc()});
   s.on('et',()=>{const p=cur(s);if(!p||G.dbl!==1)return;refill(p);G.log=`${p.name} terminó su turno`;next();bc()});
   s.on('gold',d=>{
     const p=cur(s);if(!p||!d||G.gu)return;const card=d.card,k=p.hand.indexOf(card);if(k<0||card[0]!=='G')return;
-    const orig=p.hand.slice(),rv=G.order.map(id=>G.players[id]).filter(q=>q.team!==p.team),nm=p.name;let msg,ic,cells=[];
-    p.hand.splice(k,1);const bad=()=>{p.hand.splice(k,0,card)};
+    const orig=p.hand.slice(),rv=G.order.map(id=>G.players[id]).filter(q=>q.team!==p.team),nm=p.name;let msg,ic,cells=[],hx;
+    p.hand.splice(k,1);const bad=()=>{p.hand.splice(k,0,card)},h0=G.hist.length;
     if(card==='GSW'){const a=+d.a,b=+d.b,rt=G.chips[b];
       if(!(G.chips[a]===p.team&&rt!=null&&rt!==p.team&&!G.locked[a]&&!G.locked[b]))return bad();
-      G.chips[a]=rt;G.chips[b]=p.team;[G.fake[a],G.fake[b]]=[G.fake[b],G.fake[a]];G.last={cell:b,pid:p.id};cells=[a,b];ic='🔄';msg=`${nm} intercambió dos fichas`;
+      G.chips[a]=rt;G.chips[b]=p.team;[G.fake[a],G.fake[b]]=[G.fake[b],G.fake[a]];G.last={cell:b,pid:p.id};cells=[a,b];ic='🔄';msg=`${nm} intercambió fichas con ${tnm(rt)}`;hx=`${nm} intercambió su ficha en ${lab(BOARD[a])} por la de ${tnm(rt)} en ${lab(BOARD[b])}`;
       seqCheck(a,rt);seqCheck(b,p.team)}
     else if(card==='GDB'){G.dbl=2;ic='✌️';msg=`${nm} jugará DOBLE`}
     else if(card==='GJT'){const js=[];rv.forEach(q=>q.hand.forEach((c,i)=>c[0]==='J'&&js.push([q,i])));
@@ -194,20 +201,22 @@ io.on('connection',s=>{
       gv.forEach(c=>{const pi=pool.splice(Math.random()*pool.length|0,1)[0],gk=p.hand.indexOf(c),got=q.hand[pi];p.hand[gk]=got;q.hand[pi]=c});
       fixRk(p);fixRk(q);ic='🤝';msg=`${nm} hizo trueque forzado con ${q.name} (${gis.length} carta${gis.length>1?'s':''})`}
     else if(card==='GBL'){const nx=G.order[(G.ti+1)%G.order.length];G.bq.push(nx);ic='🙈';msg=`${G.players[nx].name} jugará A CIEGAS`}
-    else if(card==='GEQ'){cells=quake();ic='🌋';msg=`${nm} desató un TERREMOTO`}
+    else if(card==='GEQ'){cells=quake();ic='🌋';msg=`${nm} desató un TERREMOTO`;hx=`${msg}: cambiaron de lugar las fichas de ${cells.map(i=>lab(BOARD[i])).join(', ')||'ningún lugar'}`}
     else if(card==='GHS'){const n=G.order.length,q=G.players[G.order[(G.ti+(Math.random()<.5?1:n-1))%n]];
       [p.hand,q.hand]=[q.hand,p.hand];fixRk(p);fixRk(q);ic='🎭';msg=`${nm} cambió su mano con ${q.name}`}
     else if(card==='GRK'){const q=G.players[d.target];if(!q||q.team===p.team)return bad();q.hand.push('RK');q.rk=2;ic='🪨';msg=`${nm} le lanzó una PIEDRA a ${q.name}`}
     else if(card==='GPF'){G.ban='SHDC'[Math.random()*4|0];G.banT=G.order.length;ic='🚫';msg=`¡PALO PROHIBIDO ${SY[G.ban]}! Nadie puede jugarlo esta ronda`}
-    else if(card==='GDC'){const a=+d.a;if(!(a>=0&&a<100)||BOARD[a]==='FREE'||G.chips[a]!=null)return bad();G.chips[a]=p.team;G.fake[a]=true;G.last={cell:a,pid:p.id};msg=`${nm} puso una ficha`}
+    else if(card==='GDC'){const a=+d.a;if(!(a>=0&&a<100)||BOARD[a]==='FREE'||G.chips[a]!=null)return bad();G.chips[a]=p.team;G.fake[a]=true;G.last={cell:a,pid:p.id};msg=`${nm} puso una ficha`;ic='📍';hx=`${nm} puso ficha en ${lab(BOARD[a])}`}
     else return bad();
     refill(p);
-    G.gu=true;G.log=msg;if(card!=='GDC')G.fx={id:++EV,ic,t:msg,k:card,cells};if(chkWin())G.np=[];else settle();bc()});
+    G.gu=true;G.log=msg;H(p.team,ic||'✨',hx||msg,h0);if(card!=='GDC')G.fx={id:++EV,ic,t:msg,k:card,cells};
+    if(chkWin())G.np=[];else{settle();if(card!=='GDB'){G.after='next';finishPend()}}
+    bc()});
   s.on('dead',card=>{
     const p=cur(s);if(!p||G.blind)return s.emit('toast','No puedes descartar ahora');const k=p.hand.indexOf(card);
     if(k<0||!NRM.test(card))return;
     if(valid(p,card).length)return s.emit('toast','Esa carta sí tiene jugada');
-    p.hand.splice(k,1);G.disc.push(card);refill(p);G.log=`${p.name} descartó carta muerta ${card}`;bc()});
+    p.hand.splice(k,1);G.disc.push(card);refill(p);G.log=`${p.name} descartó carta muerta ${card}`;H(p.team,'♻️',`${p.name} descartó carta muerta ${lab(card)}`);bc()});
   s.on('disconnect',()=>{
     const p=G.players[s.data.pid];
     if(p&&![...io.sockets.sockets.values()].some(x=>x.data.pid===p.id)){p.on=false;bc()}
