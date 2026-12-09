@@ -189,6 +189,41 @@ button.p{background:linear-gradient(#5fd37d,#1f9a45)}
 .cd.dk b{font-size:34cqw}.cd.dk small{color:#fff;font-size:13cqw;text-shadow:0 1px 3px #000}
 .cd.dk.go{border-color:#ffd54f;z-index:2;animation:dkgo .8s ease-in-out infinite}
 @keyframes dkgo{0%,100%{transform:translateY(0);box-shadow:0 0 6px #ffd54f}50%{transform:translateY(-8px);box-shadow:0 6px 20px 4px #ffd54f}}
+
+/* ===== 1.4 ===== */
+.tv{--sw:clamp(170px,17vw,230px);--fw:clamp(220px,22vw,340px)}
+.side{width:var(--sw)}
+.tv .bw{height:min(100%,calc(100vw - var(--sw) - var(--fw) - 90px));aspect-ratio:1}
+.feed{width:var(--fw);align-self:stretch;display:flex;flex-direction:column;gap:6px;min-height:0}
+.tv .feed h3{color:#fff;font-size:clamp(13px,1.2vw,18px);font-weight:800;text-shadow:0 1px 3px #000}
+.fl{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 26px);mask-image:linear-gradient(transparent,#000 26px)}
+.fl::-webkit-scrollbar{display:none}
+.fl>:first-child{margin-top:auto}
+.fe{display:flex;gap:8px;align-items:flex-start;flex:none;padding:7px 10px;border-radius:8px;background:#0c1f6bdd;border:1px solid #fff3;border-left:6px solid var(--k,#8b94a8);color:#fff;font-size:clamp(12px,1.05vw,17px);line-height:1.25;text-align:left}
+.fe i{font-style:normal;flex:none}
+.fe.hl{background:linear-gradient(90deg,#8a6400,#0c1f6bdd);border-color:#ffd54f}
+.fe.rm{background:linear-gradient(90deg,#7a1020,#0c1f6bdd)}
+.fe.nw{animation:fin .5s ease-out both}
+.fe.em{color:#cfd8ff;justify-content:center}
+@keyframes fin{from{opacity:0;transform:translateX(24px)}}
+.lg.gi{white-space:normal;font-size:13px;line-height:1.3;color:#fff;background:#6a1bd1dd;padding:6px 10px;max-height:6.6em;overflow:auto;text-align:left}
+.lg.gi u{text-decoration:none;color:#ffd54f;font-weight:800}
+.fzb p{font-size:clamp(14px,2.2vw,24px);color:#fde68a;margin-top:12px;max-width:640px;line-height:1.3}
+.c.qhl{box-shadow:inset 0 0 0 max(3px,.7cqw) #19ffff,0 0 14px 3px #19ffffaa;animation:qhl .8s ease-in-out infinite;z-index:3}
+@keyframes qhl{50%{box-shadow:inset 0 0 0 max(3px,.7cqw) #fff,0 0 22px 7px #19ffff}}
+.c.qhl .ch.ficha-arcade{filter:brightness(1.5) drop-shadow(0 0 12px #fff) drop-shadow(0 0 8px var(--g))}
+.qarr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;overflow:visible}
+.qarr line{stroke:#19ffff;stroke-width:1.3;stroke-linecap:round;filter:drop-shadow(0 0 1.2px #000) drop-shadow(0 0 2px #19ffff);animation:qap .9s ease-in-out infinite}
+@keyframes qap{50%{opacity:.55}}
+.mb.gd{max-width:560px;text-align:left}
+.mb.gd h2{text-align:center}
+.mb.gd h3{margin-top:8px;font-size:15px;color:#ffd54f}
+.gi2{display:flex;gap:10px;align-items:flex-start;background:#0c1f6b;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.3;text-align:left}
+.gi2 i{font-style:normal;font-size:26px;flex:none}
+.gi2 b{display:block;color:#fff}.gi2 span{color:#cfd8ff}
+.gi2.off{opacity:.45}
+.gdl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px}
+.gdl .gi2{font-size:12.5px;padding:6px 9px}.gdl .gi2 i{font-size:22px}
 </style></head><body><div id="app"></div>
 <script src="/socket.io/socket.io.js"></script>
 <script>
@@ -198,6 +233,10 @@ const join=d=>so.emit('join',role==='tv'?{role}:{role,id:localStorage.pid,name:l
 const toast=m=>{const t=document.createElement('div');t.className='ts';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)};
 const isR=x=>/[HD]$/.test(x),score=()=>S.act.map(t=>`<span class="pill t${t}">${S.seqs[t]}/${S.need}</span>`).join(' ');
 const GD={GSW:['🔄','Intercambio','Cambia una ficha tuya por una rival'],GDB:['✌️','Doble jugada','Pones 2 fichas y robas solo 1'],GJT:['🃏','Robo de Jota','Roba una Jota al azar a un rival'],GTR:['🤝','Trueque','Cambia una carta tuya por una al azar de un rival'],GBL:['🙈','A ciegas','El siguiente jugador juega a ciegas'],GEQ:['🌋','Terremoto','Baraja 3 fichas del tablero'],GHS:['🎭','Robo a ciegas','Cambia tu mano con un vecino al azar'],GRK:['🪨','Carta basura','Mete una piedra inútil en la mano de un rival (2 turnos)'],GPF:['🚫','Palo prohibido','Un palo al azar no se puede jugar durante una ronda'],GDC:['💠','Holograma','Pon una ficha FALSA tuya en una casilla vacía, sin carta']};
+const GL={GSW:'Cambia una ficha tuya por una de un rival: toca la tuya y luego la rival (no vale si están bloqueadas).',GDB:'Juegas 2 cartas normales este turno y robas solo 1. Es la única dorada que no gasta tu turno.',GJT:'Le robas una Jota al azar a un rival. Si nadie tiene Jotas, no pasa nada.',GTR:'Entregas hasta 3 de tus cartas normales y recibes cartas al azar de la mano de un rival.',GBL:'El siguiente jugador juega A CIEGAS: sus cartas se barajan y las ve boca abajo.',GEQ:'3 fichas al azar (no bloqueadas) cambian de lugar entre sí. Se iluminan para que veas cuáles.',GHS:'Cambias toda tu mano con la de un vecino de turno al azar (el anterior o el siguiente).',GRK:'Le metes una Piedra inútil a un rival: ocupa espacio en su mano y se desintegra tras 2 turnos suyos.',GPF:'Un palo al azar queda prohibido: nadie puede jugarlo durante una ronda completa.',GDC:'Pones una ficha tuya en cualquier casilla vacía sin jugar su carta. Es un HOLOGRAMA: los rivales no lo notan y si lo quitan con una Jota gastan su carta en vano.'};
+const ED={quake:'3 fichas al azar (no bloqueadas) cambian de lugar entre sí. Se iluminan para ver cuáles.',panic:'Durante una ronda cada jugador tiene solo 12 segundos para jugar; si no, se juega una carta al azar.',blind:'Durante una ronda todos juegan A CIEGAS: sus cartas se barajan y las ven boca abajo.',rot:'Todos pasan su mano completa al siguiente jugador.'};
+const esc=x=>String(x).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+let GUIDE=false,FS={},FS0=0,QH=null;
 const GB=['GSW','GDC'],NRM=/^(10|[2-9JQKA])[SHDC]$/;
 const tmr=()=>(S.ban?'<span class="pill tm2">🚫'+SU[S.ban]+'</span> ':'')+(S.dl>0?'<span id=cd class="pill tm2">⏰</span>':'');
 const dd=x=>NRM.test(x)&&!vc(x,mp().team).length;
@@ -208,13 +247,15 @@ const vc=(c,tm)=>{const r=[];if(c==='?')return r;if(NRM.test(c)&&S.ban&&c.slice(
 const FC=['roja','azul','verde'],TCOL=['#ff3d5a','#2aa3ff','#2bff7a'],GOLD_ALL=true,PX=[[1,0],[.7,.7],[0,1],[-.7,.7],[-1,0],[-.7,-.7],[0,-1],[.7,-.7]];
 let FXC={},GH={},QK=null,NEWSQ=null;
 function arcade(o,n){const t=Date.now();let c=0;n.chips.forEach((h,i)=>{const p=o.chips[i];if(h!=null&&p==null){FXC[i]={t0:t};c=1}else if(h==null&&p!=null){GH[i]={team:p,t0:t};c=1}});if(c)setTimeout(()=>S&&render(),760)}
-function qk(e,oc){const t=Date.now(),d=e.k==='roulette'?1800:0;QK={cells:e.cells,old:{},s0:t+d,u:t+d+900};e.cells.forEach(i=>QK.old[i]=oc[i]);setTimeout(()=>S&&render(),d+20);setTimeout(()=>{QK=null;S&&render()},d+920)}
+function qh0(){const t=Date.now(),h=QH;if(!h)return;h.t0=t;h.u=t+6500;setTimeout(()=>{if(QH===h){QH=null;S&&render()}},6540)}
+function qk(e,oc){const t=Date.now(),d=e.k==='roulette'?1800:0;QK={cells:e.cells,old:{},s0:t+d,u:t+d+900};QH={id:e.id,cells:e.cells.slice(),t0:1e15,u:1e15};e.cells.forEach(i=>QK.old[i]=oc[i]);setTimeout(()=>S&&render(),d+20);setTimeout(()=>{QK=null;S&&render()},d+920)}
 const chipH=(h,k,c,s)=>`<i class="ch ficha-arcade ficha-${k} t${h}${c?' '+c:''}"${s?` style="${s}"`:''}></i>`;
 const board=v=>{const t=Date.now(),insq=new Set(),L=[];
   (S.sq||[]).forEach(q=>{q.cells.forEach(i=>{if(S.chips[i]===q.t)insq.add(i)});
     const nw=NEWSQ&&q.cells.every(i=>NEWSQ.cells.includes(i)),el=nw?t-NEWSQ.t0:99999;
     for(let j=0;j<q.cells.length-1;j++){const a=q.cells[j],b=q.cells[j+1];if(el>=0&&S.chips[a]===q.t&&S.chips[b]===q.t)L.push(`<line x1=${a%10*10+5} y1=${(a/10|0)*10+5} x2=${b%10*10+5} y2=${(b/10|0)*10+5} pathLength=1 class="gl${el<1200?' gn':''}"${el<1200?` style="animation-delay:-${el}ms"`:''}/>`)}});
-  const qa=QK&&t<QK.u;
+  const qa=QK&&t<QK.u,qh=QH&&t>=QH.t0&&t<QH.u;let QA='';
+  if(qh){const cs=QH.cells,n=cs.length,P=i=>[i%10*10+5,(i/10|0)*10+5],o=n===2?1.5:.8;QA=`<svg class=qarr viewBox="0 0 100 100" preserveAspectRatio=none><defs><marker id=qah markerWidth=4 markerHeight=4 refX=3 refY=2 orient=auto markerUnits=strokeWidth><path d="M0,0L4,2L0,4z" fill="#19ffff"/></marker></defs>${cs.map((_,j)=>{const a=P(cs[(j+1)%n]),b=P(cs[j]),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,s0=Math.min(3.5,l*.2),s1=Math.min(4.5,l*.25);return `<line x1=${(a[0]+ux*s0-uy*o).toFixed(1)} y1=${(a[1]+uy*s0+ux*o).toFixed(1)} x2=${(b[0]-ux*s1-uy*o).toFixed(1)} y2=${(b[1]-uy*s1+ux*o).toFixed(1)} marker-end="url(#qah)"/>`}).join('')}</svg>`}
   return `<div class=bf><b class=w1>SEQUENCE</b><b class=w2>SEQUENCE</b><b class=w3>SEQUENCE</b><b class=w4>SEQUENCE</b><div class=bd>${S.board.map((b,i)=>{const f=b==='FREE',inq=qa&&QK.cells.includes(i);let h=inq?QK.old[i]:S.chips[i],chip='';
     if(h!=null){const sec=insq.has(i),fc=FXC[i],el=fc?t-fc.t0:9e9,cae=el<720,sq=FXC['s'+i],se=sq?t-sq.t0:-1,cl=[];
       if((S.fk||[]).includes(i))cl.push('fk');if(sec)cl.push('en-sec');if(S.locked[i])cl.push('dbl');if(inq&&t>=QK.s0)cl.push('terremoto-shake');
@@ -222,22 +263,26 @@ const board=v=>{const t=Date.now(),insq=new Set(),L=[];
       chip=chipH(h,(S.locked[i]||(GOLD_ALL&&sec))?'bloqueada':FC[h],cl.join(' '),cae?`animation-delay:-${el}ms`:se>=0&&se<1300?`animation-delay:-${se}ms`:'')}
     else if(GH[i]){const g=GH[i],el=t-g.t0;if(el<720)chip=chipH(g.team,FC[g.team],'removiendo',`animation-delay:-${el}ms`)+`<u class="pts t${g.team}">${PX.map(([x,y])=>`<b class=pt style="--dx:${x*6}cqw;--dy:${y*6}cqw;animation-delay:-${el}ms"></b>`).join('')}</u>`;else delete GH[i]}
     const lc=S.last&&S.last.cell===i,sc=insq.has(i)&&h!=null,stl=(lc?`--uc:${h!=null?TCOL[h]:'#9fe8ff'};`:'')+(sc?`--tc:${TCOL[h]};`:'');
-    return `<div class="c${f?' fr':isR(b)?' rd':''}${v.includes(i)?' ok':''}${lc?' ultima-jugada':''}${sc?' sqc':''}${flash.includes(i)?' sf':''}"${stl?` style="${stl}"`:''} data-i=${i}>${f?'★':`<span>${b.slice(0,-1)}</span><span>${SU[b.slice(-1)]}</span>`}${chip}</div>`}).join('')}<svg class=lnk viewBox="0 0 100 100" preserveAspectRatio=none>${L.join('')}</svg></div></div>`};
+    return `<div class="c${f?' fr':isR(b)?' rd':''}${v.includes(i)?' ok':''}${lc?' ultima-jugada':''}${sc?' sqc':''}${flash.includes(i)?' sf':''}${qh&&QH.cells.includes(i)?' qhl':''}"${stl?` style="${stl}"`:''} data-i=${i}>${f?'★':`<span>${b.slice(0,-1)}</span><span>${SU[b.slice(-1)]}</span>`}${chip}</div>`}).join('')}<svg class=lnk viewBox="0 0 100 100" preserveAspectRatio=none>${L.join('')}</svg>${QA}</div></div>`};
 const mp=()=>S.players.find(p=>p.id===me);
 
 function home(){$.innerHTML='<div class=ctr><h1>SEQUENCE</h1><button class=p data-a=pl>Jugar (Celular)</button><button data-a=tvb>Abrir como Tablero (TV / PC)</button></div>'}
 function form(){const a=q('#nm'),t=+localStorage.tm||0,n=tnn(t);if(a)localStorage.nm=a.value;$.innerHTML=`<div class=ctr><h2>Unirse</h2><input id=nm maxlength=14 placeholder="Tu nombre" value="${(localStorage.nm||'').replace(/[<>&"'`]/g,'')}"><div class=row>${[0,1,2].map(i=>`<button class="tm t${i}${i===t?' on':''}" data-a=tm data-t=${i}>${tnn(i)?'Unirse a '+tnn(i):TN[i]}</button>`).join('')}</div>${n?'':'<input id=tn maxlength=16 placeholder="Nombre de tu equipo (eres el primero)">'}<button class=p data-a=go>${n?'Unirse a '+n:'Crear equipo y entrar'}</button></div>`}
 const EVN={quake:['🌋','Terremoto'],panic:['⏰','Reloj de pánico'],blind:['🙈','A ciegas (todos)'],rot:['🔁','Rotación de manos']};
+const guide=()=>{if(!GUIDE||!S)return'';const c=S.cfg;return `<div class=mdl><div class="mb gd"><h2>ℹ️ Guía del modo CAOS</h2><p>En tu turno juegas UNA carta normal <b>o</b> UNA carta dorada, nunca las dos (la Doble jugada es la excepción). Cada ciertas rondas la ruleta lanza un evento para todos.</p><h3>🃏 Cartas doradas</h3>${Object.keys(GD).map(k=>{const off=c.g[k]===false;return `<div class="gi2${off?' off':''}"><i>${GD[k][0]}</i><div><b>${GD[k][1]}${off?' (desactivada)':''}</b><span>${GL[k]}</span></div></div>`}).join('')}<h3>🎡 Eventos de la ruleta</h3>${Object.keys(EVN).map(k=>{const off=c.e[k]===false;return `<div class="gi2${off?' off':''}"><i>${EVN[k][0]}</i><div><b>${EVN[k][1]}${off?' (desactivado)':''}</b><span>${ED[k]}</span></div></div>`}).join('')}<button class=p data-a=gx>Entendido</button></div></div>`};
+const gdl=()=>{const c=S.cfg;return `<div class=gdl>${Object.keys(c.g).filter(k=>c.g[k]).map(k=>`<div class=gi2><i>${GD[k][0]}</i><div><b>${GD[k][1]}</b><span>${GL[k]}</span></div></div>`).join('')}${Object.keys(c.e).filter(k=>c.e[k]).map(k=>`<div class=gi2><i>${EVN[k][0]}</i><div><b>🎡 ${EVN[k][1]}</b><span>${ED[k]}</span></div></div>`).join('')}</div>`};
 const tgb=(k,id,ic,nm,on)=>`<button class="tg${on?' on3':''}" data-a=cf data-k=${k} data-id=${id}>${on?'✅':'⬜'} ${ic} ${nm}</button>`;
-const cfgUI=()=>{const c=S.cfg;return `<h3>⚙️ Cartas doradas</h3><div class=tgs>${Object.keys(c.g).map(id=>tgb('g',id,GD[id][0],GD[id][1],c.g[id])).join('')}</div><h3>🎡 Eventos de la ruleta</h3><div class=tgs>${Object.keys(c.e).map(id=>tgb('e',id,EVN[id][0],EVN[id][1],c.e[id])).join('')}</div><button class=tg data-a=cf data-k=c>🃏 Cantidad de doradas: ${c.c===1?'Pocas':'Muchas'}</button><button class=tg data-a=cf data-k=r>🎡 La ruleta sale cada ${c.r} ronda${c.r>1?'s':''} (toca para cambiar)</button>`};
+const cfgUI=()=>{const c=S.cfg;return `<h3>⚙️ Cartas doradas</h3><div class=tgs>${Object.keys(c.g).map(id=>tgb('g',id,GD[id][0],GD[id][1],c.g[id])).join('')}</div><h3>🎡 Eventos de la ruleta</h3><div class=tgs>${Object.keys(c.e).map(id=>tgb('e',id,EVN[id][0],EVN[id][1],c.e[id])).join('')}</div><button class=tg data-a=cf data-k=c>🃏 Cantidad de doradas: ${c.c===1?'Pocas':'Muchas'}</button><button class=tg data-a=cf data-k=r>🎡 La ruleta sale cada ${c.r} ronda${c.r>1?'s':''} (toca para cambiar)</button><button class=tg data-a=gi>ℹ️ ¿Qué hace cada carta y evento?</button>`};
 const cfgSum=()=>{const c=S.cfg;return 'Cartas: '+(Object.keys(c.g).filter(k=>c.g[k]).map(k=>GD[k][0]).join(' ')||'ninguna')+' · 🎡 cada '+c.r+' ronda'+(c.r>1?'s':'')+' · Eventos: '+(Object.keys(c.e).filter(k=>c.e[k]).map(k=>EVN[k][0]).join(' ')||'ninguno')};
 const MN={clasico:'Modo Clásico',caos:'🌪 Modo CAOS',maquina:'🤖 Contra la máquina'},MB={clasico:'Clásico',caos:'🌪 CAOS',maquina:'🤖 Máquina'},DIF=['','Fácil','Normal','Difícil'];
 const winTxt=()=>S.cfg.w?S.cfg.w+' secuencia'+(S.cfg.w>1?'s':''):'Auto (2 equipos: 2 · 3 equipos: 1)';
 const winUI=()=>`<h3>🏆 Secuencias para ganar</h3><div class="row mrow">${[0,1,2,3].map(n=>`<button class="${S.cfg.w===n?'on2':''}" data-a=cf data-k=w data-id=${n}>${n||'Auto'}</button>`).join('')}</div><small>${winTxt()}</small>`;
 const difUI=()=>`<h3>🤖 Dificultad de la máquina</h3><div class="row mrow">${[1,2,3].map(n=>`<button class="${S.cfg.d===n?'on2':''}" data-a=cf data-k=d data-id=${n}>${DIF[n]}</button>`).join('')}</div><small>Todos los jugadores deben ir en el mismo equipo</small>`;
-function lobby(){const v=role==='tv';$.innerHTML=`<div class=ctr style="max-width:${v?720:440}px"><h2>Sala de espera</h2><div class=url>${S.url}</div>${v?`<h2>${MN[S.mode]}</h2>`:`<h3>Modo de juego</h3><div class="row mrow">${['clasico','caos','maquina'].map(m=>`<button class="${S.mode===m?'on2':''}" data-a=md data-m=${m}>${MB[m]}</button>`).join('')}</div>`}${S.mode==='maquina'?(v?`<small>Dificultad: ${DIF[S.cfg.d]}</small>`:difUI()):''}${S.mode==='caos'?(v?`<small>${cfgSum()}</small>`:cfgUI()):''}${v?`<small>🏆 Gana: ${winTxt()}</small>`:winUI()}${[0,1,2].map(i=>`<div class="tl t${i}"><b>${TN[i]}</b>: ${S.players.filter(p=>p.team===i).map(p=>p.name+(p.on?'':' (off)')).join(', ')||'—'}</div>`).join('')}${v?'<p>Esperando a que un jugador inicie…</p>':'<button class=p data-a=st>Iniciar partida</button><button data-a=lv>Salir</button>'}</div>`}
+function lobby(){const v=role==='tv';$.innerHTML=`<div class=ctr style="max-width:${v?(S.mode==='caos'?1100:720):440}px"><h2>Sala de espera</h2><div class=url>${S.url}</div>${v?`<h2>${MN[S.mode]}</h2>`:`<h3>Modo de juego</h3><div class="row mrow">${['clasico','caos','maquina'].map(m=>`<button class="${S.mode===m?'on2':''}" data-a=md data-m=${m}>${MB[m]}</button>`).join('')}</div>`}${S.mode==='maquina'?(v?`<small>Dificultad: ${DIF[S.cfg.d]}</small>`:difUI()):''}${S.mode==='caos'?(v?`<small>${cfgSum()}</small>${gdl()}`:cfgUI()):''}${v?`<small>🏆 Gana: ${winTxt()}</small>`:winUI()}${[0,1,2].map(i=>`<div class="tl t${i}"><b>${TN[i]}</b>: ${S.players.filter(p=>p.team===i).map(p=>p.name+(p.on?'':' (off)')).join(', ')||'—'}</div>`).join('')}${v?'<p>Esperando a que un jugador inicie…</p>':'<button class=p data-a=st>Iniciar partida</button><button data-a=lv>Salir</button>'}</div>${guide()}`}
+const feed=()=>{const t=Date.now(),h=S.hist||[];if(!FS0){FS0=1;h.forEach(e=>FS[e.id]=0)}h.forEach(e=>{if(FS[e.id]==null)FS[e.id]=t});
+  return `<div class=feed><h3>📜 Jugadas</h3><div class=fl>${h.length?h.map(e=>{const el=t-FS[e.id],nw=FS[e.id]&&el<600,cl=(e.t!=null?' t'+e.t:'')+(e.ic==='⭐'||e.ic==='🏆'||e.ic==='🔒'?' hl':e.ic==='🗑️'?' rm':'')+(nw?' nw':'');return `<div class="fe${cl}"${nw?` style="animation-delay:-${el}ms"`:''}><i>${e.ic}</i><span>${esc(e.x)}</span></div>`}).join(''):'<div class="fe em">Aquí aparecerán las jugadas…</div>'}</div></div>`};
 function tv(){const cur=S.players.find(p=>p.id===S.turn),o=S.phase==='over';
-  $.innerHTML=`<div class=tv><div class=hd>Sala: ${S.url.replace(/^https?:\/\//,'')}<i>Meta: ${S.need}</i>${S.mode==='caos'?'<i class=cz>🌪 CAOS</i>':''}${S.mode==='maquina'?'<i class=cz>🤖 '+DIF[S.cfg.d]+'</i>':''}</div><div class=tvb><div class=side>${S.pd?'<div class="sb z">⭐ Eligiendo dónde va la DOBLE FICHA…</div>':''}${S.mode==='caos'&&!o?`<div class="sb z">🎡 Ruleta en ${S.nx} turno${S.nx>1?'s':''}</div>`:''}${S.dl>0?'<div class="sb o" id=cd>⏰</div>':''}${S.bl?'<div class="sb z">🙈 A ciegas: '+S.players.find(p=>p.id===S.bl).name+'</div>':''}${S.dbl?'<div class="sb z">✌️ Doble jugada</div>':''}${S.ban?`<div class="sb z">🚫 Palo prohibido: ${SU[S.ban]}</div>`:''}${o?`<div class="sb t${S.winner}">¡Ganó ${TN[S.winner]}!</div><div class="sb o" data-a=vw style="cursor:pointer">▶ Ver video de victoria</div>`:`<div class="sb o">Turno: ${cur.name}</div>`}${S.act.map(t=>`<div class="sb t${t}">${TN[t]} · ${S.seqs[t]}/${S.need}</div>`).join('')}${S.players.map(p=>`<div class="sb t${p.team}" style="font-size:13px;font-weight:600">${p.id===S.turn&&!o?'▶ ':''}${p.name} · ${p.n}${p.on?'':' (off)'}${p.ow?' 🎴 ¡jala!':''}</div>`).join('')}${S.mode==='clasico'&&!o?`<div class="sb n">🎴 Baraja: ${S.dk} cartas${S.players.some(p=>p.ow)?' · '+S.players.filter(p=>p.ow).map(p=>p.name).join(', ')+' debe jalar':''}</div>`:''}<div class="sb n">${S.log}</div></div><div class=bw>${board(S.pd?S.pd.cells.filter(i=>S.board[i]!=='FREE'):[])}</div></div></div>`}
+  $.innerHTML=`<div class=tv><div class=hd>Sala: ${S.url.replace(/^https?:\/\//,'')}<i>Meta: ${S.need}</i>${S.mode==='caos'?'<i class=cz>🌪 CAOS</i>':''}${S.mode==='maquina'?'<i class=cz>🤖 '+DIF[S.cfg.d]+'</i>':''}</div><div class=tvb><div class=side>${S.pd?'<div class="sb z">⭐ Eligiendo dónde va la DOBLE FICHA…</div>':''}${S.mode==='caos'&&!o?`<div class="sb z">🎡 Ruleta en ${S.nx} turno${S.nx>1?'s':''}</div>`:''}${S.dl>0?'<div class="sb o" id=cd>⏰</div>':''}${S.bl?'<div class="sb z">🙈 A ciegas: '+S.players.find(p=>p.id===S.bl).name+'</div>':''}${S.dbl?'<div class="sb z">✌️ Doble jugada</div>':''}${S.ban?`<div class="sb z">🚫 Palo prohibido: ${SU[S.ban]}</div>`:''}${o?`<div class="sb t${S.winner}">¡Ganó ${TN[S.winner]}!</div><div class="sb o" data-a=vw style="cursor:pointer">▶ Ver video de victoria</div>`:`<div class="sb o">Turno: ${cur.name}</div>`}${S.act.map(t=>`<div class="sb t${t}">${TN[t]} · ${S.seqs[t]}/${S.need}</div>`).join('')}${S.players.map(p=>`<div class="sb t${p.team}" style="font-size:13px;font-weight:600">${p.id===S.turn&&!o?'▶ ':''}${p.name} · ${p.n}${p.on?'':' (off)'}${p.ow?' 🎴 ¡jala!':''}</div>`).join('')}${S.mode==='clasico'&&!o?`<div class="sb n">🎴 Baraja: ${S.dk} cartas${S.players.some(p=>p.ow)?' · '+S.players.filter(p=>p.ow).map(p=>p.name).join(', ')+' debe jalar':''}</div>`:''}</div><div class=bw>${board(S.pd?S.pd.cells.filter(i=>S.board[i]!=='FREE'):[])}</div>${feed()}</div></div>`}
 const trm=(hd,rv)=>`<div class=mdl><div class=mb><h2>🤝 Trueque forzado</h2><p>1) Elige las cartas de tu mano que entregas (hasta 3)</p><div class=mh>${hd.map((x,i)=>!NRM.test(x)?'':`<div class="cd${isR(x)?' rd':''}${give.includes(i)?' sel':''}" data-t=${i}><b>${x.slice(0,-1)}</b><span>${SU[x.slice(-1)]}</span></div>`).join('')||'<small>No tienes cartas para entregar</small>'}</div><p>2) Elige al rival (recibes cartas al azar de su mano)</p><div class=row>${rv.map(p=>`<button class="${gt===p.id?'p':''}" data-a=tp data-p=${p.id}>${p.name} (${p.n})</button>`).join('')}</div><div class=row><button class=p data-a=tx ${give.length&&gt?'':'disabled'}>Intercambiar${give.length?' '+give.length:''}</button><button data-a=cx>Cancelar</button></div></div></div>`;
 function game(){
   const m=mp(),cur=S.players.find(p=>p.id===S.turn),mine=S.turn===me&&S.phase==='play',hd=S.hand||[],c=hd[sel],
@@ -247,13 +292,14 @@ function game(){
     if(x==='RK')return `<div class="cd rk"><b>🪨</b><small>Piedra · ${S.rk} t.</small></div>`;
     if(x[0]==='G')return `<div class="cd g${sl}" data-h=${i}><b>${GD[x][0]}</b><small>${GD[x][1]}</small></div>`;
     return `<div class="cd${isR(x)?' rd':''}${sl}${dd(x)?' dd':''}${x==='JD'||x==='JC'?' j j2':x[0]==='J'?' j j1':''}" data-h=${i}><b>${x.slice(0,-1)}</b><span>${SU[x.slice(-1)]}</span>${x[0]==='J'?`<small>${x==='JD'||x==='JC'?'👁👁<br>COMODÍN':'👁<br>QUITAR'}</small>`:''}</div>`}).join('');
-  const rv=S.players.filter(p=>p.team!==m.team),gd=mine&&c&&c[0]==='G'&&!GB.includes(c)&&c!=='GTR',gb=gd?(c==='GTR'||c==='GRK'?`<div class=bar>${rv.map(p=>`<button data-a=${c==='GTR'?'tr':'rk'} data-p=${p.id}>${p.name}</button>`).join('')}</div>`:`<div class=bar><button class=p data-a=ug>Usar: ${GD[c][1]}</button></div>`):mine&&S.dbl===1?'<div class=bar><button data-a=et>Terminar turno</button></div>':'';const dbtn=ded?'<button data-a=dd>Descartar carta muerta</button>':'';
+  const rv=S.players.filter(p=>p.team!==m.team),gd=mine&&c&&c[0]==='G'&&!GB.includes(c)&&c!=='GTR',gb=gd?(c==='GTR'||c==='GRK'?`<div class=bar>${rv.map(p=>`<button data-a=${c==='GTR'?'tr':'rk'} data-p=${p.id}>${p.name}</button>`).join('')}</div>`:`<div class=bar><button class=p data-a=ug>Usar: ${GD[c][1]}${c==='GDB'?'':' (gasta tu turno)'}</button></div>`):mine&&S.dbl===1?'<div class=bar><button data-a=et>Terminar turno</button></div>':'';const dbtn=ded?'<button data-a=dd>Descartar carta muerta</button>':'';
   const dk=S.mode==='clasico'?`<div class="cd dk${S.owe?' go':''}" data-dk=1><b>${S.dk}</b><small>${S.owe?'¡JALA!':'baraja'}</small></div>`:'';
   const act=pd?`<div class="ban t${pd.t}">⭐ ¡SEQUENCE! Toca la ficha resaltada donde va la DOBLE FICHA. Esa queda fija; las otras 4 se podrán quitar.</div>`:over?`<div class="ban t${S.winner}">¡Ganó ${TN[S.winner]}!</div><div class=bar><button data-a=vw>▶ Video</button><button class=p data-a=rs>Nueva partida</button><button data-a=lv>Salir</button></div>`
     :ov&&mode==='hand'?`<div class=bar>${vl.length===1?'<button class=p data-a=ok>Confirmar jugada</button>':''}${dbtn}<button data-a=cx>Cancelar</button></div>`
     :ded?`<div class=bar>${dbtn}</div>`:gb;
-  $.innerHTML=`<div class=m><div class="top t${cur.team}"><span class=tn>${mine?(S.bl===me?'🙈 A ciegas: toca una carta':S.dbl===2?'✌️ Doble: pon 2 fichas':S.dbl===1?'✌️ ¡Pon la otra!':'¡Tu turno!'):'Turno: '+cur.name+(cur.bot?' …':'')}</span>${score()}${tmr()}<button data-a=tg>${mode==='all'?'Solo mano':'Ver tablero'}</button></div><div class=lg>${S.owe?'👆 ¡Toca la baraja para jalar tu carta!':c&&c[0]==='G'?GD[c][2]:S.log}</div>${sb?`<div class=mid>${board(vl)}</div>`:`<div class="hand hb">${dk}${cards}</div>`}${act}${sb&&mode==='all'?`<div class=hand>${dk}${cards}</div>`:''}${mine&&c==='GTR'?trm(hd,rv):''}</div>`}
-function render(){
+  $.innerHTML=`<div class=m><div class="top t${cur.team}"><span class=tn>${mine?(S.bl===me?'🙈 A ciegas: toca una carta':S.dbl===2?'✌️ Doble: pon 2 fichas':S.dbl===1?'✌️ ¡Pon la otra!':'¡Tu turno!'):'Turno: '+cur.name+(cur.bot?' …':'')}</span>${score()}${tmr()}${S.mode==='caos'?'<button data-a=gi>ℹ️</button>':''}<button data-a=tg>${mode==='all'?'Solo mano':'Ver tablero'}</button></div>${S.owe?'<div class=lg>👆 ¡Toca la baraja para jalar tu carta!</div>':c&&c[0]==='G'?`<div class="lg gi"><b>${GD[c][0]} ${GD[c][1]}:</b> ${GL[c]}${c==='GDB'?'':' <u>⚠️ Gasta todo tu turno.</u>'}</div>`:`<div class=lg>${S.log}</div>`}${sb?`<div class=mid>${board(vl)}</div>`:`<div class="hand hb">${dk}${cards}</div>`}${act}${sb&&mode==='all'?`<div class=hand>${dk}${cards}</div>`:''}${mine&&c==='GTR'?trm(hd,rv):''}</div>${guide()}`}
+function render(){const m=q('.mb.gd'),st=m?m.scrollTop:0;render0();const n=q('.mb.gd');if(n)n.scrollTop=st;const f=q('.fl');if(f)f.scrollTop=f.scrollHeight}
+function render0(){
   if(!role)return home();
   if(role==='player'&&!me)return q('#nm')||form();
   if(!S)return $.innerHTML='<div class=ctr>Conectando…</div>';
@@ -262,12 +308,11 @@ function render(){
   if(!mp())return $.innerHTML='<div class=ctr>Conectando…</div>';
   S.phase==='lobby'?lobby():game()}
 function fx(ev){const t0=Date.now()+3000;ev.cells.forEach(i=>FXC['s'+i]={t0});NEWSQ={cells:ev.cells,t0};[0,1300].forEach(x=>setTimeout(()=>S&&render(),t0+x-Date.now()+30));const d=document.createElement('div');d.className='sq t'+ev.team;d.innerHTML=`<div><h1>¡SEQUENCE!</h1><h2>${TN[ev.team]}</h2></div>`+Array.from({length:30},()=>`<s style="left:${Math.random()*100}%;animation-delay:${Math.random()*2}s">★</s>`).join('');document.body.append(d);flash=ev.cells;setTimeout(()=>{d.remove();flash=[];S&&render()},4000)}
-function fx2(e,oc){if(e.ic==='🌋'&&oc&&(e.cells||[]).length)qk(e,oc);const d=document.createElement('div');d.className='fz';const sk=()=>e.ic==='🌋'&&document.body.classList.add('shake');
-  const show=(ic,t)=>d.innerHTML=`<div class=fzb><i>${ic}</i><h2>${t}</h2></div>`;flash=e.cells||[];
-  if(e.k==='roulette'){const ev=['🌋','⏰','🙈','🔁'];let n=0;show('🎡','¡RULETA!');const ie=d.querySelector('i');ie.classList.add('spin');const iv=setInterval(()=>ie.textContent=ev[n++%4],120);setTimeout(()=>{clearInterval(iv);show(e.ic,e.t);sk()},1800)}
-  else{show(e.ic,e.t);sk()}
-  document.body.append(d);
-  setTimeout(()=>{d.remove();document.body.classList.remove('shake');flash=[];S&&render()},e.k==='roulette'?4800:3200)}
+function fx2(e,oc){if(e.ic==='🌋'&&oc&&(e.cells||[]).length)qk(e,oc);const rl=e.k==='roulette',od=rl?5400:4400,d=document.createElement('div');d.className='fz';const sk=()=>e.ic==='🌋'&&document.body.classList.add('shake'),ds=rl?ED[e.e]:GL[e.k];
+  const show=(ic,t,x)=>d.innerHTML=`<div class=fzb><i>${ic}</i><h2>${t}</h2>${x?`<p>${x}</p>`:''}</div>`;flash=e.cells||[];
+  if(rl){const ev=['🌋','⏰','🙈','🔁'];let n=0;show('🎡','¡RULETA!');const ie=d.querySelector('i');ie.classList.add('spin');const iv=setInterval(()=>ie.textContent=ev[n++%4],120);setTimeout(()=>{clearInterval(iv);if(!d.isConnected)return;show(e.ic,e.t,ds);sk()},1800)}
+  else{show(e.ic,e.t,ds);sk()}
+  document.body.append(d);let done=0;const end=()=>{if(done)return;done=1;d.remove();document.body.classList.remove('shake');flash=[];QK=null;if(QH&&QH.id===e.id)qh0();S&&render()};d.onclick=end;setTimeout(end,od)}
 setInterval(()=>{const e=q('#cd');if(e&&S&&S.dl>0)e.textContent='⏰ '+Math.max(0,Math.ceil((S.dl-(Date.now()-S.at))/1000))},250);
 function vwin(t,dl=4200,snd=role==='tv'){document.querySelectorAll('.vw').forEach(e=>e.remove());const n=['rojo','azul','verde'][t],d=document.createElement('div');let shown=false,bad=S.vids&&!S.vids[t]?'Falta el archivo victoria-'+n+'.mp4 en la carpeta public':null;
   d.className='vw t'+t;d.style.visibility='hidden';
@@ -278,7 +323,7 @@ function vwin(t,dl=4200,snd=role==='tv'){document.querySelectorAll('.vw').forEac
   document.body.append(d);
   setTimeout(()=>{if(!d.isConnected)return;if(!S||S.phase!=='over')return d.remove();shown=true;if(bad)return fail(bad);d.style.visibility='visible';v.play().catch(()=>{v.muted=true;v.play().catch(()=>{v.controls=true})})},dl)}
 function play(i){const c=(S.hand||[])[sel];if(!c)return;if(c==='GDC'){if(!vc(c,mp().team).includes(i))return toast('Casilla no válida');so.emit('gold',{card:c,a:i});sel=-1;ov=false;return render()}if(c==='GSW'){if(!vc(c,mp().team).includes(i))return toast('Casilla no válida');if(gs==null){gs=i;toast('Ahora toca una ficha rival');return render()}so.emit('gold',{card:c,a:gs,b:i});gs=null;sel=-1;ov=false;return render()}if(!vc(c,mp().team).includes(i))return toast('Casilla no válida');so.emit('play',{card:c,cell:i});sel=-1;ov=false;render()}
-A.vw=()=>vwin(S.winner,0,true);
+A.vw=()=>vwin(S.winner,0,true);A.gi=()=>{GUIDE=true;render()};A.gx=()=>{GUIDE=false;render()};
 A.pl=()=>{role='player';if(localStorage.pid){me=localStorage.pid;join()}render()};
 A.tvb=()=>{role='tv';join();render()};
 A.tm=e=>{localStorage.tm=e.dataset.t;form()};
