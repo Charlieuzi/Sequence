@@ -101,7 +101,7 @@ function auto(){const p=G.players[G.order[G.ti]];if(!p||G.phase!=='play')return;
 const nxt=()=>{const n=G.cfg.r*(G.order.length||1);return n-G.tc%n};
 const view=s=>{
   const p=G.players[s.data.pid],ps=G.order.length?G.order.map(id=>G.players[id]):Object.values(G.players);
-  return{url:`http://${ip}:${PORT}`,phase:G.phase,board:BOARD,chips:G.chips,locked:G.locked,players:ps.map(q=>({id:q.id,name:q.name,team:q.team,n:q.hand.length,on:q.on})),tn:G.tn,ev:G.ev,turn:G.order[G.ti],seqs:G.seqs,act:G.act,need:G.need,last:G.last,log:G.log,winner:G.winner,dead:G.dead,mode:G.mode,nx:nxt(),pd:G.pend.length?{t:G.pend[0].t,cells:G.pend[0].cells}:null,vids:VIDS,dl:G.dl?Math.max(0,G.dl-Date.now()):0,dbl:G.dbl,fx:G.fx,bl:G.blind?G.order[G.ti]:null,ban:G.ban,cfg:G.cfg,rk:p?p.rk||0:0,fk:p?Object.keys(G.fake).filter(i=>G.fake[i]&&G.chips[i]===p.team).map(Number):[],hand:p?(G.blind&&G.order[G.ti]===p.id?p.hand.map(c=>c[0]==='G'?c:'?'):p.hand):undefined};
+  return{url:`http://${ip}:${PORT}`,phase:G.phase,board:BOARD,chips:G.chips,locked:G.locked,players:ps.map(q=>({id:q.id,name:q.name,team:q.team,n:q.hand.length,on:q.on})),tn:G.tn,ev:G.ev,turn:G.order[G.ti],seqs:G.seqs,act:G.act,need:G.need,last:G.last,log:G.log,winner:G.winner,dead:G.dead,mode:G.mode,nx:nxt(),pd:G.pend.length?{t:G.pend[0].t,cells:G.pend[0].cells}:null,vids:VIDS,dl:G.dl?Math.max(0,G.dl-Date.now()):0,dbl:G.dbl,fx:G.fx,bl:G.blind?G.order[G.ti]:null,ban:G.ban,cfg:G.cfg,rk:p?p.rk||0:0,fk:p?Object.keys(G.fake).filter(i=>G.fake[i]&&G.chips[i]===p.team).map(Number):[],sq:G.sq.map(q=>({t:q.t,cells:q.cells})),hand:p?(G.blind&&G.order[G.ti]===p.id?p.hand.map(c=>c[0]==='G'?c:'?'):p.hand):undefined};
 };
 const bc=()=>{for(const s of io.sockets.sockets.values())s.emit('state',view(s))};
 io.on('connection',s=>{
