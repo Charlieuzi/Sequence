@@ -17,7 +17,33 @@
 
 const os = require('os');
 const crypto = require('crypto');
-const RAW_QUESTIONS = require('./trivia-questions');
+const fs = require('fs');
+const path = require('path');
+
+/**
+ * Banco = trivia-questions.js + todo paquete `trivia-questions-*.js` de esta carpeta
+ * (ej. trivia-questions-disney.js). Para agregar o quitar un paquete basta con
+ * añadir o borrar su archivo; un paquete con errores se omite sin tumbar el servidor.
+ */
+function loadQuestionBank() {
+  let all = [].concat(require('./trivia-questions'));
+  fs.readdirSync(__dirname)
+    .filter((f) => /^trivia-questions-.+\.js$/.test(f))
+    .sort()
+    .forEach((f) => {
+      try {
+        const pack = require(path.join(__dirname, f));
+        if (!Array.isArray(pack)) throw new Error('debe exportar un arreglo de preguntas');
+        all = all.concat(pack);
+        console.log(`[trivia] Paquete cargado: ${f} (${pack.length} preguntas)`);
+      } catch (err) {
+        console.warn(`[trivia] Paquete ${f} omitido: ${err.message}`);
+      }
+    });
+  return all;
+}
+
+const RAW_QUESTIONS = loadQuestionBank();
 
 /* ═══════════════════════ CONFIGURACIÓN ═══════════════════════ */
 
