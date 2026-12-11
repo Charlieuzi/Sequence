@@ -1,6 +1,9 @@
 const express=require('express'),http=require('http'),os=require('os'),fs=require('fs'),path=require('path'),{Server}=require('socket.io');
 const app=express(),srv=http.createServer(app),io=new Server(srv),PORT=process.env.PORT||3000,TN=['Rojo','Azul','Verde'];
 app.use(express.static(path.join(__dirname,'public'),{etag:false,maxAge:0,setHeaders:(r,f)=>r.setHeader('Cache-Control',f.endsWith('.mp4')?'public,max-age=3600':'no-store')}));
+// ── Hub de juegos: '/' = public/index.html (menú). Sequence y Trivia viven en rutas propias ──
+app.get('/sequence/',(q,r)=>q.originalUrl.split('?')[0].endsWith('/')?r.redirect(301,'/sequence'):r.sendFile(path.join(__dirname,'public','sequence.html')));
+app.get('/trivia/',(q,r)=>r.sendFile(path.join(__dirname,'public','trivia.html')));
 const ip=(Object.values(os.networkInterfaces()).flat().find(i=>i&&(i.family==='IPv4'||i.family===4)&&!i.internal)||{}).address||'localhost';
 const BOARD=`FREE 2S 3S 4S 5S 6S 7S 8S 9S FREE
 6C 5C 4C 3C 2C AH KH QH 10H 10S
@@ -257,4 +260,6 @@ io.on('connection',s=>{
     else if(s.data.tv)bc();
   });
 });
+// ── Golden Trivia Show: namespace Socket.io propio (/trivia), no toca los eventos de Sequence ──
+require('./trivia-server')(io.of('/trivia'));
 srv.listen(PORT,'0.0.0.0',()=>console.log(`Sequence listo: http://${ip}:${PORT}`));
