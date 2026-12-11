@@ -123,6 +123,14 @@ function parseCorrect(c, opts) {
   return -1;
 }
 
+/** Clave corta y estable de una pregunta (hash FNV-1a del texto): sirve para recordar cuáles ya salieron. */
+function questionKey(text) {
+  let h = 0x811c9dc5;
+  const t = strip(text);
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(36);
+}
+
 function buildBank(raw) {
   const bank = [];
   (Array.isArray(raw) ? raw : []).forEach((q, i) => {
@@ -136,6 +144,7 @@ function buildBank(raw) {
     }
     bank.push({
       id: bank.length,
+      key: questionKey(q.pregunta),
       categoria: String(q.categoria || 'General').trim(),
       level,
       pregunta: String(q.pregunta).trim(),
@@ -151,6 +160,19 @@ function buildBank(raw) {
 
 const BANK = buildBank(RAW_QUESTIONS);
 
+/** Cuántas veces ha salido cada pregunta desde que arrancó el servidor (todas las salas). */
+const SEEN = new Map();
+const MAX_AVOID = 400;
+
+/** Convierte el historial que manda el dispositivo en un Set de claves válidas. */
+function cleanSeen(list) {
+  const out = new Set();
+  (Array.isArray(list) ? list : []).slice(-MAX_AVOID).forEach((k) => {
+    if (typeof k === 'string' && /^[0-9a-z]{1,10}$/.test(k)) out.add(k);
+  });
+  return out;
+}
+
 /** Devuelve la pregunta lista para jugar: opciones recortadas al nivel y (opcionalmente) barajadas. */
 function prepareQuestion(q) {
   const need = q.level === 'bonus' ? Math.min(4, q.opciones.length) : OPTIONS_BY_LEVEL[q.level];
@@ -162,6 +184,7 @@ function prepareQuestion(q) {
   }
   if (CFG.SHUFFLE_OPTIONS) opts = shuffle(opts);
   return {
+    key: q.key,
     categoria: q.categoria,
     pregunta: q.pregunta,
     opciones: opts.map((o) => o.text),
@@ -196,10 +219,12 @@ module.exports = function attachTrivia(triviaIo) {
     }
   }
 
-  function newRoom(mode) {
+  function newRoom(mode, opts = {}) {
     const room = {
       code: makeCode(),
       mode,                         // 'multi' | 'solo'
+      teams: !!opts.teams,          // true → cada «jugador» es un equipo con nombre
+      avoid: opts.avoid || new Set(), // preguntas que este dispositivo ya vio en partidas anteriores
       hostToken: uid(12),
       hostSockets: new Set(),
       players: [],
@@ -237,9 +262,10 @@ module.exports = function attachTrivia(triviaIo) {
     p.answerMs = null;
   }
 
-  function cleanProfile(d, room) {
-    const name = String((d && d.name) || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
-    if (!name) return { error: 'Escribe tu nombre' };
+  function cleanProfile(d, room, teams) {
+    const isTeam = room ? room.teams : !!teams;
+    const name = String((d && d.name) || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, isTeam ? 20 : 14);
+    if (!name) return { error: isTeam ? 'Escribe el nombre de tu equipo' : 'Escribe tu nombre' };
     const taken = new Set(room ? room.players.map((p) => p.color) : []);
     let color = COLORS.includes(d.color) ? d.color : null;
     if (!color || taken.has(color)) color = COLORS.find((c) => !taken.has(c)) || COLORS[0];
@@ -275,9 +301,24 @@ module.exports = function attachTrivia(triviaIo) {
     return pool;
   }
 
+  /** Prioridad de una pregunta: 0 = nunca vista. Las que este dispositivo ya vio van al final de la fila. */
+  const staleness = (room, q) => (room.avoid.has(q.key) ? 1000 : 0) + (SEEN.get(q.id) || 0);
+
+  /** De un grupo de preguntas, solo las menos vistas (así se rotan todas antes de repetir). */
+  function leastSeen(room, pool) {
+    let min = Infinity;
+    pool.forEach((q) => { min = Math.min(min, staleness(room, q)); });
+    return pool.filter((q) => staleness(room, q) === min);
+  }
+
+  /** Ofrece primero las categorías que aún tienen preguntas nuevas; entre iguales, al azar. */
   function pickCategories(room, level, count) {
-    const cats = [...new Set(unusedPool(room, level).map((q) => q.categoria))];
-    return shuffle(cats).slice(0, count);
+    const minBy = new Map();
+    unusedPool(room, level).forEach((q) => {
+      const r = staleness(room, q);
+      if (!minBy.has(q.categoria) || r < minBy.get(q.categoria)) minBy.set(q.categoria, r);
+    });
+    return shuffle([...minBy.keys()]).sort((x, y) => minBy.get(x) - minBy.get(y)).slice(0, count);
   }
 
   function drawQuestion(room, level, category) {
@@ -287,8 +328,9 @@ module.exports = function attachTrivia(triviaIo) {
       if (f.length) pool = f;
     }
     if (!pool.length) return placeholderQuestion(level);
-    const q = pick(pool);
+    const q = pick(leastSeen(room, pool));
     room.used.add(q.id);
+    SEEN.set(q.id, (SEEN.get(q.id) || 0) + 1);
     return prepareQuestion(q);
   }
 
@@ -625,6 +667,7 @@ module.exports = function attachTrivia(triviaIo) {
     const pub = {
       code: room.code,
       mode: room.mode,
+      teams: room.teams,
       phase: room.phase,
       stepIndex: room.stepIdx,
       stepKind: step ? step.kind : null,
@@ -661,7 +704,7 @@ module.exports = function attachTrivia(triviaIo) {
 
     const q = room.question;
     if (q && (room.phase === 'bet' || room.phase === 'reveal' || room.phase === 'bonus' || room.phase === 'bonusReveal')) {
-      pub.question = { categoria: q.categoria, pregunta: q.pregunta, opciones: q.opciones };
+      pub.question = { key: q.key, categoria: q.categoria, pregunta: q.pregunta, opciones: q.opciones };
       if (room.phase === 'reveal' || room.phase === 'bonusReveal') pub.question.correct = q.correct;
     }
     if (q && room.phase === 'catResult' && room.vote.winner !== 'q') pub.question = { categoria: q.categoria };
@@ -764,18 +807,19 @@ module.exports = function attachTrivia(triviaIo) {
 
     on('room:create', (d, ack) => {
       const mode = d.mode === 'solo' ? 'solo' : 'multi';
+      const teams = !!d.teams;
       let prof = null;
       if (mode === 'solo') {
-        prof = cleanProfile(d.player || {}, null);
+        prof = cleanProfile(d.player || {}, null, teams);
         if (prof.error) return ack({ ok: false, error: prof.error });
       }
       detach();
-      const room = newRoom(mode);
+      const room = newRoom(mode, { teams, avoid: cleanSeen(d.seen) });
       let player = null;
       if (prof) player = addPlayer(room, prof);
       attach(room, { isHost: true, player });
       ack({
-        ok: true, code: room.code, hostToken: room.hostToken, mode,
+        ok: true, code: room.code, hostToken: room.hostToken, mode, teams,
         playerId: player && player.id, secret: player && player.secret, lan: lanUrls(),
       });
       broadcast(room);
@@ -787,6 +831,7 @@ module.exports = function attachTrivia(triviaIo) {
       if (!room || room.mode !== 'multi') return ack({ ok: false, error: 'Sala no encontrada' });
       ack({
         ok: true,
+        teams: room.teams,
         taken: room.players.map((p) => p.color),
         full: room.players.length >= CFG.MAX_PLAYERS,
         started: room.started,
