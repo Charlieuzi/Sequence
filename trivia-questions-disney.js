@@ -15,7 +15,7 @@
  *  El servidor baraja las opciones en cada partida.
  *
  *  Categorías: Disney Años 90 · Disney Moderno · Pixar · DreamWorks · Shrek
- *              (bonus: Disney y DreamWorks). Todo es de 1989 en adelante.
+ *              (cada categoría también tiene preguntas bonus). Todo es de 1989 en adelante.
  */
 
 const Q = (categoria, nivel, pregunta, opciones, correcta) => ({ categoria, nivel, pregunta, opciones, correcta });
@@ -25,7 +25,6 @@ const MOD = 'Disney Moderno';
 const PIX = 'Pixar';
 const DWK = 'DreamWorks';
 const SHR = 'Shrek';
-const MIX = 'Disney y DreamWorks';
 
 module.exports = [
   /* ═════════════════════ DISNEY AÑOS 90 (1989-1999) ═════════════════════ */
@@ -328,22 +327,22 @@ module.exports = [
   Q(SHR, 'final', '¿Qué actor puso la voz original del Príncipe Encantador en Shrek 2?', ['Rupert Everett', 'Antonio Banderas', 'John Cleese'], 0),
 
   /* ═════════════════════ BONUS RELÁMPAGO ═════════════════════ */
-  Q(MIX, 'bonus', '¿Qué animal es el sabio maestro Oogway de Kung Fu Panda?', ['Una grulla', 'Un ganso', 'Una tortuga', 'Un panda rojo'], 2),
-  Q(MIX, 'bonus', '¿En qué país vive Po, el panda de Kung Fu Panda?', ['Japón', 'China', 'Tailandia', 'Corea'], 1),
-  Q(MIX, 'bonus', '¿Qué princesa de Disney tiene un cabello mágico larguísimo?', ['Elsa', 'Mérida', 'Rapunzel', 'Bella'], 2),
-  Q(MIX, 'bonus', '¿Cómo se llama la hipopótamo de Madagascar?', ['Gloria', 'Melman', 'Marty', 'Julien'], 0),
-  Q(MIX, 'bonus', 'En Intensamente, ¿de qué color es Tristeza?', ['Verde', 'Rojo', 'Azul', 'Morado'], 2),
-  Q(MIX, 'bonus', '¿Cómo se llama el protagonista de Coco?', ['Héctor', 'Miguel', 'Ernesto', 'Dante'], 1),
-  Q(MIX, 'bonus', '¿Quién es el villano de Aladdín?', ['Scar', 'Hades', 'Jafar', 'Gastón'], 2),
-  Q(MIX, 'bonus', '¿Cómo se llama la hermana de Elsa en Frozen?', ['Anna', 'Rapunzel', 'Mérida', 'Moana'], 0),
-  Q(MIX, 'bonus', '¿Cómo se llama el viejito protagonista de Up?', ['Russell', 'Carl', 'Dug', 'Kevin'], 1),
-  Q(MIX, 'bonus', '¿Cuántos hijos tienen Los Increíbles?', ['2', '3', '4', '5'], 1),
-  Q(MIX, 'bonus', '¿De qué idioma viene la expresión «Hakuna Matata»?', ['Árabe', 'Zulú', 'Suajili', 'Hindi'], 2),
-  Q(MIX, 'bonus', 'En Lilo y Stitch, ¿cómo se llama la hermana mayor de Lilo?', ['Pleakley', 'Nani', 'Jumba', 'Cobra Bubbles'], 1),
-  Q(MIX, 'bonus', 'En Mulán, ¿qué animal es Cri-Kee?', ['Una mariposa', 'Un grillo', 'Una abeja', 'Un gusano'], 1),
-  Q(MIX, 'bonus', 'En Grandes héroes, ¿de qué color es Baymax?', ['Gris', 'Azul', 'Blanco', 'Verde'], 2),
-  Q(MIX, 'bonus', '¿Qué título recibe Po al final de la primera película de Kung Fu Panda?', ['Guerrero Dragón', 'Maestro Panda', 'Rey del Valle', 'Furia Dorada'], 0),
-  Q(MIX, 'bonus', 'En Toy Story, ¿qué dinosaurio verde y miedoso es amigo de Woody?', ['Rex', 'Hamm', 'Slinky', 'Buzz'], 0),
-  Q(MIX, 'bonus', '¿De qué color es Shrek?', ['Azul', 'Verde', 'Gris', 'Naranja'], 1),
-  Q(MIX, 'bonus', 'En La Bella y la Bestia, ¿qué flor encantada marca el tiempo que tiene la Bestia para romper el hechizo?', ['Un tulipán', 'Una rosa', 'Un girasol', 'Una orquídea'], 1),
+  Q(DWK, 'bonus', '¿Qué animal es el sabio maestro Oogway de Kung Fu Panda?', ['Una grulla', 'Un ganso', 'Una tortuga', 'Un panda rojo'], 2),
+  Q(DWK, 'bonus', '¿En qué país vive Po, el panda de Kung Fu Panda?', ['Japón', 'China', 'Tailandia', 'Corea'], 1),
+  Q(MOD, 'bonus', '¿Qué princesa de Disney tiene un cabello mágico larguísimo?', ['Elsa', 'Mérida', 'Rapunzel', 'Bella'], 2),
+  Q(DWK, 'bonus', '¿Cómo se llama la hipopótamo de Madagascar?', ['Gloria', 'Melman', 'Marty', 'Julien'], 0),
+  Q(PIX, 'bonus', 'En Intensamente, ¿de qué color es Tristeza?', ['Verde', 'Rojo', 'Azul', 'Morado'], 2),
+  Q(PIX, 'bonus', '¿Cómo se llama el protagonista de Coco?', ['Héctor', 'Miguel', 'Ernesto', 'Dante'], 1),
+  Q(N90, 'bonus', '¿Quién es el villano de Aladdín?', ['Scar', 'Hades', 'Jafar', 'Gastón'], 2),
+  Q(MOD, 'bonus', '¿Cómo se llama la hermana de Elsa en Frozen?', ['Anna', 'Rapunzel', 'Mérida', 'Moana'], 0),
+  Q(PIX, 'bonus', '¿Cómo se llama el viejito protagonista de Up?', ['Russell', 'Carl', 'Dug', 'Kevin'], 1),
+  Q(PIX, 'bonus', '¿Cuántos hijos tienen Los Increíbles?', ['2', '3', '4', '5'], 1),
+  Q(N90, 'bonus', '¿De qué idioma viene la expresión «Hakuna Matata»?', ['Árabe', 'Zulú', 'Suajili', 'Hindi'], 2),
+  Q(MOD, 'bonus', 'En Lilo y Stitch, ¿cómo se llama la hermana mayor de Lilo?', ['Pleakley', 'Nani', 'Jumba', 'Cobra Bubbles'], 1),
+  Q(N90, 'bonus', 'En Mulán, ¿qué animal es Cri-Kee?', ['Una mariposa', 'Un grillo', 'Una abeja', 'Un gusano'], 1),
+  Q(MOD, 'bonus', 'En Grandes héroes, ¿de qué color es Baymax?', ['Gris', 'Azul', 'Blanco', 'Verde'], 2),
+  Q(DWK, 'bonus', '¿Qué título recibe Po al final de la primera película de Kung Fu Panda?', ['Guerrero Dragón', 'Maestro Panda', 'Rey del Valle', 'Furia Dorada'], 0),
+  Q(PIX, 'bonus', 'En Toy Story, ¿qué dinosaurio verde y miedoso es amigo de Woody?', ['Rex', 'Hamm', 'Slinky', 'Buzz'], 0),
+  Q(SHR, 'bonus', '¿De qué color es Shrek?', ['Azul', 'Verde', 'Gris', 'Naranja'], 1),
+  Q(N90, 'bonus', 'En La Bella y la Bestia, ¿qué flor encantada marca el tiempo que tiene la Bestia para romper el hechizo?', ['Un tulipán', 'Una rosa', 'Un girasol', 'Una orquídea'], 1),
 ];
