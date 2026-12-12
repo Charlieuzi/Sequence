@@ -89,6 +89,42 @@ body[data-screen=pad] #s-pad{display:flex;overflow:hidden}
 .kopt:hover{border-color:var(--gold-l)}
 .kopt.sel{border-color:var(--gold);background:linear-gradient(180deg,#ffe37a,#f2b705);color:#2a1d00;box-shadow:0 0 1.2rem -.2rem var(--gold)}
 .kind-h{display:block;text-align:center;color:var(--mut);font-size:.88rem;margin-top:.45rem;min-height:1.2em}
+.cfg-open{display:block;margin:.9rem auto 0;padding:.6rem 1.2rem;border-radius:2rem;border:.12rem dashed #4a58b0;background:rgba(10,16,48,.7);color:#cfd8ff;font-weight:700;font-size:.95rem;max-width:100%}
+.cfg-open:hover{border-color:var(--gold-l);color:#fff}
+.cfg-open small{display:block;color:var(--gold-l);font-weight:600;font-size:.8rem;margin-top:.15rem}
+.lobby-cfg{display:flex;align-items:center;justify-content:center;gap:.7rem;flex-wrap:wrap;color:#cfd8ff;font-weight:600;font-size:.95rem}
+.lobby-cfg .btn-ghost{padding:.4rem .9rem;font-size:.9rem}
+.progress.mini{gap:.12rem}
+.progress.mini .pip,.progress.mini .pip.bolt{width:.6rem;height:1.15rem;border-radius:.2rem;padding:0;border-width:.08rem;font-size:0}
+.progress.mini .pip.bolt{background:#12466e;border-color:#1c7fb3}
+.progress.mini .pip.bolt svg{display:none}
+.progress.mini .pip.done{background:linear-gradient(180deg,var(--gold-l),var(--gold))}
+.progress.mini .pip.bolt.done{background:var(--cyan);border-color:var(--cyan)}
+.cfg-ov{position:fixed;inset:0;z-index:300;background:rgba(3,6,20,.84);backdrop-filter:blur(.3rem);display:grid;place-items:center;padding:.8rem;overflow:auto}
+.cfg-ov[hidden]{display:none}
+.cfg{width:min(48rem,100%);max-height:96vh;overflow:auto;background:linear-gradient(180deg,#141c48,#0a1030);border:.2rem solid var(--gold);border-radius:1.4rem;padding:1.2rem 1.3rem;box-shadow:0 0 3rem rgba(255,215,0,.25);text-align:left}
+.cfg h2{font-family:var(--disp);color:var(--gold);font-size:1.5rem;font-weight:400}
+.cfg h3{color:var(--gold-l);font-size:1rem;margin:1.1rem 0 .5rem;display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+.cfg h3 small{color:var(--mut);font-weight:600;font-size:.82rem}
+.cfg-row{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.stepper{display:inline-flex;align-items:center;border:.12rem solid #34408a;border-radius:.9rem;overflow:hidden;background:#0a1030}
+.stepper button{width:3rem;height:2.9rem;font-size:1.6rem;font-weight:800;color:var(--gold-l)}
+.stepper button:active{background:rgba(255,255,255,.12)}
+.stepper output{min-width:3.4rem;text-align:center;font-family:var(--disp);font-size:1.5rem;color:#fff}
+.chip-btn{padding:.45rem .85rem;border-radius:2rem;border:.12rem solid #34408a;background:rgba(10,16,48,.8);color:#cfd8ff;font-weight:700;font-size:.9rem}
+.chip-btn.sel{border-color:var(--gold);background:rgba(255,215,0,.16);color:var(--gold-l)}
+.cfg-tools{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.55rem}
+.cfg-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.2rem,1fr));gap:.45rem}
+.ccat{position:relative;display:flex;align-items:center;gap:.5rem;padding:.5rem 1.5rem .5rem .65rem;border-radius:.8rem;border:.12rem solid #2a3680;background:#0c1338;color:#8f9bd6;text-align:left;font-weight:700;font-size:.9rem;line-height:1.15}
+.ccat .ce{font-size:1.3rem;filter:grayscale(1) opacity(.6)}
+.ccat small{display:block;font-weight:500;color:var(--mut);font-size:.72rem;margin-top:.1rem}
+.ccat.on{border-color:var(--cyan);background:rgba(39,230,255,.12);color:#fff}
+.ccat.on .ce{filter:none}
+.ccat.on::after{content:'✔';position:absolute;right:.5rem;top:.35rem;color:var(--cyan);font-size:.8rem}
+.cfg-plan{margin-top:1rem;padding:.6rem .8rem;border-radius:.8rem;font-size:.88rem;line-height:1.35;background:rgba(93,255,122,.08);border:.1rem solid rgba(93,255,122,.35);color:#c8ffd2}
+.cfg-plan.warn{background:rgba(255,154,61,.1);border-color:rgba(255,154,61,.55);color:#ffd9b0}
+.cfg-actions{display:flex;gap:.6rem;margin:1rem -1.3rem -1.2rem;padding:.8rem 1.3rem 1.2rem;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:-1.2rem;background:linear-gradient(180deg,rgba(10,16,48,0),#0a1030 38%);border-radius:0 0 1.2rem 1.2rem}
+.cfg-actions .btn-gold{font-size:1rem;padding:.7rem 1.5rem}
 .team-badge{display:inline-block;padding:.35rem 1rem;border-radius:2rem;background:rgba(255,215,0,.12);border:.12rem solid var(--gold);color:var(--gold-l);font-weight:800;letter-spacing:.04em;font-size:.95rem}
 .mode-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:1.8rem}
 @media (max-width:760px){.mode-cards{grid-template-columns:1fr}}
@@ -572,6 +608,7 @@ body[data-role=solo] .sheet-card{border-radius:1.6rem;border-bottom:.2rem solid 
       <button type="button" class="kopt" data-teams="1">👥 Por equipos</button>
     </div>
     <small class="kind-h" id="kindHint"></small>
+    <button type="button" class="cfg-open" id="cfgOpen">⚙️ Ajustes de la partida<small id="cfgSum"></small></button>
     <div class="mode-cards">
       <button class="mode m-tv" data-mode="tv">
         <span class="m-ico">📺</span><b>Pantalla Principal<br>(TV / PC)</b>
@@ -650,6 +687,26 @@ body[data-role=solo] .sheet-card{border-radius:1.6rem;border-bottom:.2rem solid 
 <canvas id="confetti"></canvas>
 
 <script src="/socket.io/socket.io.js"></script>
+<div class="cfg-ov" id="cfgOv" hidden>
+  <div class="cfg" role="dialog" aria-modal="true" aria-label="Ajustes de la partida">
+    <h2>⚙️ Ajustes de la partida</h2>
+    <h3>Rondas <small>de 4 a 30</small></h3>
+    <div class="cfg-row">
+      <div class="stepper"><button type="button" data-cfg="rounds" data-d="-1" aria-label="Menos rondas">−</button><output id="cfgRounds">8</output><button type="button" data-cfg="rounds" data-d="1" aria-label="Más rondas">+</button></div>
+      <div class="cfg-row" id="cfgPresets" style="gap:.35rem"></div>
+    </div>
+    <h3>Bonus relámpago <small>se reparten entre las rondas</small></h3>
+    <div class="cfg-row">
+      <div class="stepper"><button type="button" data-cfg="bonus" data-d="-1" aria-label="Menos bonus">−</button><output id="cfgBonus">2</output><button type="button" data-cfg="bonus" data-d="1" aria-label="Más bonus">+</button></div>
+      <small id="cfgBonusHint" style="color:var(--mut)"></small>
+    </div>
+    <h3>Categorías <small id="cfgCount"></small></h3>
+    <div class="cfg-tools"><button type="button" class="chip-btn" data-cfg="all">Todas</button><button type="button" class="chip-btn" data-cfg="none">Ninguna</button></div>
+    <div class="cfg-cats" id="cfgCats"></div>
+    <div class="cfg-plan" id="cfgPlan"></div>
+    <div class="cfg-actions"><button type="button" class="btn-ghost" id="cfgCancel">Cancelar</button><button type="button" class="btn-gold" id="cfgSave">Guardar</button></div>
+  </div>
+</div>
 <script>
 'use strict';
 
@@ -1052,6 +1109,134 @@ const Seen = {
   },
 };
 
+/* ───────── Ajustes de la partida: rondas, bonus y categorías ───────── */
+const CAT_EMOJI = {
+  'Matemáticas': '➗', 'Español': '📖', 'Música': '🎵', 'Anime': '🍥', 'Caricaturas': '📺', 'Videojuegos': '🎮', 'Series': '🎬',
+  'Disney Años 90': '🏰', 'Disney Moderno': '❄️', 'Pixar': '💡', 'DreamWorks': '🌙', 'Shrek': '🟢',
+  'Geografía': '🌎', 'Ciencia': '🔬', 'Historia': '🏛️', 'Deportes': '⚽', 'Arte': '🎨',
+};
+const CAT_ORDER = ['Matemáticas', 'Español', 'Música', 'Anime', 'Caricaturas', 'Videojuegos', 'Series', 'Disney Años 90', 'Disney Moderno', 'Pixar', 'DreamWorks', 'Shrek'];
+const LEVEL_NAMES = { facil: 'Fáciles', medio: 'Medias', final: 'Finales', bonus: 'Bonus' };
+const ROUND_PRESETS = [[8, 'Clásica'], [12, 'Normal'], [16, 'Larga'], [20, 'Extra'], [30, 'Maratón']];
+
+const Config = {
+  DEFAULT: { rounds: 8, bonus: 2, bonusAuto: true, cats: [] },
+  meta: null,
+  st: null, live: false, planTimer: null,
+
+  get() {
+    const s = store.get('trivia.config') || {};
+    return {
+      rounds: Math.min(30, Math.max(4, Math.round(+s.rounds) || 8)),
+      bonus: s.bonus === undefined || s.bonus === null || !Number.isFinite(+s.bonus) ? 2 : Math.max(0, Math.round(+s.bonus)),
+      bonusAuto: s.bonusAuto === undefined ? true : !!s.bonusAuto,
+      cats: Array.isArray(s.cats) ? s.cats.filter((c) => typeof c === 'string') : [],
+    };
+  },
+  payload(c = this.get()) { return { rounds: c.rounds, bonus: Math.min(c.bonus, c.rounds - 1), cats: c.cats }; },
+  summary(c) {
+    c = c || this.get();
+    const cats = c.cats && c.cats.length ? `${c.cats.length} ${c.cats.length === 1 ? 'categoría' : 'categorías'}` : 'todas las categorías';
+    return `${c.rounds} rondas · ${c.bonus ? c.bonus + ' bonus' : 'sin bonus'} · ${cats}`;
+  },
+  autoBonus(rounds) { return Math.min(rounds - 1, Math.max(1, Math.round(rounds / 4))); },
+
+  loadMeta() {
+    if (this.meta) return Promise.resolve(this.meta);
+    return new Promise((res) => socket.emit('meta', {}, (r) => { if (r && r.ok) this.meta = r; res(this.meta); }));
+  },
+
+  drawMenu() { const el = $('#cfgSum'); if (el) el.textContent = this.summary(); },
+
+  async open({ initial, live = false } = {}) {
+    await this.loadMeta();
+    if (!this.meta) { toast('No se pudieron cargar las categorías. Revisa tu conexión.', 'err'); return; }
+    const base = initial ? { rounds: initial.rounds, bonus: initial.bonus, bonusAuto: false, cats: initial.cats || [] } : this.get();
+    const names = this.names();
+    this.live = live;
+    this.st = { rounds: base.rounds, bonus: base.bonus, bonusAuto: !!base.bonusAuto, cats: new Set(base.cats.length ? base.cats.filter((c) => names.includes(c)) : names) };
+    if (!this.st.cats.size) names.forEach((n) => this.st.cats.add(n));
+    this.draw();
+    $('#cfgOv').hidden = false;
+  },
+  close() { $('#cfgOv').hidden = true; clearTimeout(this.planTimer); },
+
+  names() {
+    const all = this.meta.categories.map((c) => c.name);
+    const rank = (n) => { const i = CAT_ORDER.indexOf(n); return i < 0 ? 999 : i; };
+    return all.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'es'));
+  },
+
+  draw() {
+    const { st } = this; const lim = this.meta.limits;
+    st.bonus = Math.min(st.bonus, Math.min(lim.MAX_BONUS, st.rounds - 1));
+    $('#cfgRounds').textContent = st.rounds;
+    $('#cfgBonus').textContent = st.bonus;
+    $('#cfgBonusHint').textContent = st.bonus === 0 ? 'Sin rondas bonus' : st.bonusAuto ? 'Ajustado solo según las rondas' : '';
+    $('#cfgPresets').innerHTML = ROUND_PRESETS.map(([n, l]) => `<button type="button" class="chip-btn${st.rounds === n ? ' sel' : ''}" data-cfg="preset" data-n="${n}">${n} · ${l}</button>`).join('');
+    const byName = new Map(this.meta.categories.map((c) => [c.name, c]));
+    $('#cfgCats').innerHTML = this.names().map((n) => {
+      const c = byName.get(n); const total = c.facil + c.medio + c.final;
+      return `<button type="button" class="ccat${st.cats.has(n) ? ' on' : ''}" data-cfg="cat" data-name="${esc(n)}"><span class="ce">${CAT_EMOJI[n] || '❓'}</span><span>${esc(n)}<small>${total} ${total === 1 ? 'pregunta' : 'preguntas'}</small></span></button>`;
+    }).join('');
+    const total = this.names().length;
+    $('#cfgCount').textContent = `${st.cats.size} de ${total} elegidas`;
+    $('#cfgSave').disabled = st.cats.size === 0;
+    this.askPlan();
+  },
+
+  current() {
+    const { st } = this; const all = st.cats.size >= this.names().length;
+    return { rounds: st.rounds, bonus: st.bonus, cats: all ? [] : [...st.cats] };
+  },
+
+  askPlan() {
+    clearTimeout(this.planTimer);
+    const box = $('#cfgPlan');
+    if (!this.st.cats.size) { box.className = 'cfg-plan warn'; box.textContent = 'Elige al menos una categoría.'; return; }
+    this.planTimer = setTimeout(() => {
+      socket.emit('plan', this.current(), (r) => {
+        if (!r || !r.ok) return;
+        const short = Object.keys(r.need).filter((l) => r.need[l] > r.have[l]);
+        const line = Object.keys(LEVEL_NAMES).map((l) => `${LEVEL_NAMES[l]} ${r.need[l]}/${r.have[l]}`).join(' · ');
+        box.className = 'cfg-plan' + (short.length ? ' warn' : '');
+        box.innerHTML = short.length
+          ? `⚠️ Con estas categorías faltan preguntas (${short.map((l) => LEVEL_NAMES[l].toLowerCase()).join(', ')}): el resto se completará con preguntas de otras categorías. Agrega más categorías si quieres que salgan solo las elegidas.<br><small>Necesarias/disponibles: ${line}</small>`
+          : `✅ Hay preguntas de sobra para jugar sin repetir.<br><small>Necesarias/disponibles: ${line}</small>`;
+      });
+    }, 120);
+  },
+
+  init() {
+    this.drawMenu();
+    $('#cfgOpen').addEventListener('click', () => { Sound.unlock(); this.open(); });
+    $('#cfgCancel').addEventListener('click', () => this.close());
+    $('#cfgOv').addEventListener('click', (e) => { if (e.target.id === 'cfgOv') this.close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#cfgOv').hidden) this.close(); });
+    $('#cfgOv').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cfg]'); if (!b || !this.st) return;
+      const { st } = this; const lim = this.meta.limits; const d = +b.dataset.d;
+      switch (b.dataset.cfg) {
+        case 'rounds': st.rounds = Math.min(lim.MAX_ROUNDS, Math.max(lim.MIN_ROUNDS, st.rounds + d)); if (st.bonusAuto) st.bonus = this.autoBonus(st.rounds); break;
+        case 'preset': st.rounds = +b.dataset.n; if (st.bonusAuto) st.bonus = this.autoBonus(st.rounds); break;
+        case 'bonus': st.bonus = Math.min(Math.min(lim.MAX_BONUS, st.rounds - 1), Math.max(0, st.bonus + d)); st.bonusAuto = false; break;
+        case 'cat': st.cats.has(b.dataset.name) ? st.cats.delete(b.dataset.name) : st.cats.add(b.dataset.name); break;
+        case 'all': this.names().forEach((n) => st.cats.add(n)); break;
+        case 'none': st.cats.clear(); break;
+        default: return;
+      }
+      Sound.chip(); this.draw();
+    });
+    $('#cfgSave').addEventListener('click', () => {
+      if (!this.st || !this.st.cats.size) return;
+      const c = this.current();
+      store.set('trivia.config', { rounds: c.rounds, bonus: c.bonus, bonusAuto: this.st.bonusAuto, cats: c.cats });
+      if (this.live) socket.emit('host:config', c, (r) => { if (r && !r.ok) toast(r.error, 'err'); });
+      this.drawMenu(); this.close(); Sound.vote();
+    });
+  },
+};
+
 /** Selector «Individual / Por equipos» del menú (aplica a Pantalla Principal y Modo Solitario). */
 const Kind = {
   teams: false,
@@ -1075,7 +1260,7 @@ const Kind = {
 };
 
 function createTV() {
-  socket.emit('room:create', { mode: 'multi', teams: Kind.teams, seen: Seen.list() }, (r) => {
+  socket.emit('room:create', { mode: 'multi', teams: Kind.teams, seen: Seen.list(), config: Config.payload() }, (r) => {
     if (!r || !r.ok) return toast(esc((r && r.error) || 'No se pudo crear la sala'), 'err');
     store.set(SES, { role: 'tv', code: r.code, hostToken: r.hostToken });
     S.lan = r.lan || [];
@@ -1171,7 +1356,7 @@ const Profile = {
         enter('pad');
       });
     } else {
-      socket.emit('room:create', { mode: 'solo', teams: this.teams, seen: Seen.list(), player: prof }, (r) => {
+      socket.emit('room:create', { mode: 'solo', teams: this.teams, seen: Seen.list(), config: Config.payload(), player: prof }, (r) => {
         if (!r || !r.ok) { err.textContent = (r && r.error) || 'No se pudo crear la partida'; return; }
         store.set(SES, { role: 'solo', code: r.code, hostToken: r.hostToken, secret: r.secret });
         S.lan = r.lan || [];
@@ -1284,7 +1469,6 @@ function fxText(ev) {
    PANTALLA PRINCIPAL (TV / PC) y MODO SOLITARIO
    ═══════════════════════════════════════════════════════════════ */
 const OPT_COUNT = { facil: 4, medio: 3, final: 2 };
-const PIPS = ['1', '2', '3', 'B', '4', '5', '6', 'B', '7', '8'];
 const BOLT_SVG = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor" aria-hidden="true"><path d="M13.5 1.5 4 13.5h6.2L8.8 22.5 20 9.5h-6.6z"/></svg>';
 
 function tvJoinUrls() {
@@ -1308,8 +1492,13 @@ function buildPool() {
   pool.innerHTML = `<div class="water"></div>${wave.replace('%c', 'w2')}${wave.replace('%c', 'w1')}<div class="bubbles">${bubbles}</div><div class="fishes">${fish}</div><div class="floor"></div>`;
 }
 
-function buildProgress() {
-  $('#tvProg').innerHTML = PIPS.map((p, i) => `<span class="pip${p === 'B' ? ' bolt' : ''}" data-i="${i}">${p === 'B' ? BOLT_SVG : p}</span>`).join('');
+/** Barra de rondas (números y rayos de bonus). Con muchas rondas se vuelve una barra compacta sin números. */
+function buildProgress(steps) {
+  const mini = steps.length > 14;
+  const el = $('#tvProg');
+  el.classList.toggle('mini', mini);
+  el.innerHTML = steps.map((p, i) => `<span class="pip${p === 'B' ? ' bolt' : ''}" data-i="${i}">${p === 'B' ? BOLT_SVG : (mini ? '' : p)}</span>`).join('');
+  TV.stepsSig = steps.join(',');
 }
 
 /* ── Tablero de jugadores ── */
@@ -1393,8 +1582,9 @@ function tvHeader(pub) {
   if (pub.phase === 'lobby') lvl = 'SALA DE ESPERA';
   else if (pub.phase === 'final') lvl = 'RESULTADO FINAL';
   else if (pub.stepKind === 'bonus') lvl = `⚡ BONUS RELÁMPAGO ${pub.bonusNo}`;
-  else lvl = `RONDA ${pub.round} · ${LEVEL_LABEL[pub.level]}`;
+  else lvl = `RONDA ${pub.round} DE ${pub.totalRounds} · ${LEVEL_LABEL[pub.level]}`;
   $('#tvLevel').textContent = lvl;
+  if (pub.steps && TV.stepsSig !== pub.steps.join(',')) buildProgress(pub.steps);
   $$('#tvProg .pip').forEach((el) => {
     const i = +el.dataset.i;
     el.classList.toggle('done', pub.phase === 'final' || pub.stepIndex > i);
@@ -1491,6 +1681,7 @@ const STAGES = {
       </div>
       <button class="btn-gold big" data-act="start" ${pub.players.length ? '' : 'disabled'}>▶ INICIAR PARTIDA</button>
       <p class="lobby-hint">${pub.players.length}/8 ${pub.teams ? 'equipos' : 'jugadores'} · cada uno empieza con <b>$1,000,000</b> en 20 lingotes de oro</p>
+      <div class="lobby-cfg"><span>🎯 ${esc(Config.summary(pub.config))}</span><button class="btn-ghost" data-act="cfg">⚙️ Ajustes</button></div>
     </div>`;
   },
 
@@ -1511,7 +1702,7 @@ const STAGES = {
       </${tag}>`;
     }).join('');
     return `<div class="cat">
-      <div class="cat-top"><span class="rnd">RONDA ${pub.round}<small>de 8</small></span>
+      <div class="cat-top"><span class="rnd">RONDA ${pub.round}<small>de ${pub.totalRounds}</small></span>
         <span class="lvl-chip ${pub.level}">${LEVEL_LABEL[pub.level]} · ${nOpt} OPCIONES</span></div>
       <h2 class="cat-h">¡ELIGE LA CATEGORÍA!</h2>
       <p class="cat-s">Aún no verás la pregunta. ${solo ? 'Toca' : 'Vota desde tu celular:'} una categoría o arriesga con el <b>?</b></p>
@@ -1616,6 +1807,7 @@ const STAGES = {
       ${any && sorted.length > 3 ? `<div class="f-rest">${sorted.slice(3).map((p, i) => `<div style="--pc:${p.color}"><b>${p.rank}°</b> ${esc(p.avatar)} ${esc(p.name)} <span>${money(p.bars)}</span></div>`).join('')}</div>` : ''}
       <div class="f-btns">
         <button class="btn-gold" data-act="restart">↻ JUGAR OTRA VEZ</button>
+        <button class="btn-ghost" data-act="cfg">⚙️ Ajustes</button>
         <button class="btn-ghost" data-act="menu">← Volver al Menú</button>
       </div>
     </div>`;
@@ -1794,7 +1986,6 @@ const TV = {
     if (this.mounted) return;
     this.mounted = true;
     buildPool();
-    buildProgress();
     Sound.unlock();
   },
 
@@ -1862,7 +2053,7 @@ const PADV = {
 
   category(pub, me) {
     const nOpt = OPT_COUNT[pub.level];
-    return `<div class="pad-round"><span>RONDA ${pub.round} <small>de 8</small></span><em class="lvl-chip ${pub.level}">${LEVEL_LABEL[pub.level]} · ${nOpt} opciones</em></div>
+    return `<div class="pad-round"><span>RONDA ${pub.round} <small>de ${pub.totalRounds}</small></span><em class="lvl-chip ${pub.level}">${LEVEL_LABEL[pub.level]} · ${nOpt} opciones</em></div>
       ${me.eliminated ? '<div class="spec">💀 Estás eliminado: puedes votar, pero no apostar. ¡Acierta el Bonus para revivir!</div>' : ''}
       <p class="pad-hint">Vota la categoría. No verás la pregunta hasta que gane una.</p>
       <div class="pad-cats">${pub.vote.options.map((x, i) => {
@@ -2160,6 +2351,7 @@ const ACT = {
   'sheet-close': closeSheet,
   bonus: (d) => { socket.emit('bonus:answer', { opt: +d.opt }); Sound.vote(); vibrate(25); },
   start: () => socket.emit('host:start'),
+  cfg: () => Config.open({ initial: S.pub && S.pub.config, live: true }),
   skip: () => socket.emit('host:skip'),
   restart: () => { Confetti.stop(); socket.emit('host:restart'); },
   menu: () => leaveToHub(),
@@ -2185,6 +2377,7 @@ $$('.mode').forEach((b) => b.addEventListener('click', () => {
 }));
 Profile.init();
 Kind.init();
+Config.init();
 syncMute();
 
 /* Mantener la pantalla encendida y reconectar al volver a la app */

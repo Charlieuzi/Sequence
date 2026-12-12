@@ -66,13 +66,45 @@ const COLORS = ['#ff4d6d', '#27e6ff', '#ffd23f', '#5dff7a', '#b565ff', '#ff9a3d'
 const WILDCARDS = ['descarte', 'seguro', 'rompe', 'espia', 'rescate', 'maestra', 'ladrona'];
 const OPTIONS_BY_LEVEL = { facil: 4, medio: 3, final: 2, bonus: 4 };
 
-/** Orden completo de la partida: 8 rondas + 2 bonus (tras la 3 y la 6). */
-const STEPS = [];
-for (let n = 1; n <= 8; n++) {
-  const level = n <= 4 ? 'facil' : n <= 7 ? 'medio' : 'final';
-  STEPS.push({ kind: 'round', n, level, options: OPTIONS_BY_LEVEL[level] });
-  if (n === 3) STEPS.push({ kind: 'bonus', n: 1, level: 'bonus' });
-  if (n === 6) STEPS.push({ kind: 'bonus', n: 2, level: 'bonus' });
+const LIMITS = Object.freeze({ MIN_ROUNDS: 4, MAX_ROUNDS: 30, MAX_BONUS: 8, DEFAULT_ROUNDS: 8, DEFAULT_BONUS: 2 });
+
+const clampInt = (v, min, max, def) => {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
+};
+
+/** Cuántas rondas son fáciles, medias y finales (con 8 rondas: 4 · 3 · 1, como siempre). */
+function levelPlan(rounds) {
+  const final = rounds >= 24 ? 3 : rounds >= 14 ? 2 : 1;
+  const facil = Math.round(rounds / 2);
+  return { facil, medio: rounds - facil - final, final };
+}
+
+/** Después de qué rondas entra cada bonus (con 8 rondas y 2 bonus: tras la 3 y la 6, como siempre). */
+function bonusSlots(rounds, bonus) {
+  const slots = [];
+  for (let k = 1; k <= bonus; k++) {
+    let at = Math.round((k * (rounds + 1)) / (bonus + 1));
+    const prev = slots.length ? slots[slots.length - 1] : 0;
+    at = Math.max(at, prev + 1, 1);
+    if (at > rounds - 1) break;
+    slots.push(at);
+  }
+  return slots;
+}
+
+/** Orden completo de la partida según la configuración: rondas y bonus intercalados. */
+function buildSteps(cfg) {
+  const plan = levelPlan(cfg.rounds);
+  const slots = bonusSlots(cfg.rounds, cfg.bonus);
+  const steps = [];
+  let bonusNo = 0;
+  for (let n = 1; n <= cfg.rounds; n++) {
+    const level = n <= plan.facil ? 'facil' : n <= plan.facil + plan.medio ? 'medio' : 'final';
+    steps.push({ kind: 'round', n, level, options: OPTIONS_BY_LEVEL[level] });
+    if (slots.includes(n)) steps.push({ kind: 'bonus', n: ++bonusNo, level: 'bonus' });
+  }
+  return steps;
 }
 
 /* ═══════════════════════ UTILIDADES ═══════════════════════ */
@@ -160,6 +192,37 @@ function buildBank(raw) {
 
 const BANK = buildBank(RAW_QUESTIONS);
 
+/** Categorías que se pueden elegir (tienen preguntas de rondas normales) con cuántas preguntas hay por nivel. */
+const CATEGORY_META = (() => {
+  const m = new Map();
+  BANK.forEach((q) => {
+    if (!m.has(q.categoria)) m.set(q.categoria, { name: q.categoria, facil: 0, medio: 0, final: 0, bonus: 0 });
+    m.get(q.categoria)[q.level]++;
+  });
+  return [...m.values()].filter((c) => c.facil + c.medio + c.final > 0);
+})();
+const PLAYABLE_CATS = new Set(CATEGORY_META.map((c) => c.name));
+
+/** Limpia la configuración que manda el cliente. cats vacío = todas las categorías. */
+function normalizeConfig(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const rounds = clampInt(d.rounds, LIMITS.MIN_ROUNDS, LIMITS.MAX_ROUNDS, LIMITS.DEFAULT_ROUNDS);
+  const bonus = clampInt(d.bonus, 0, Math.min(LIMITS.MAX_BONUS, rounds - 1), Math.min(LIMITS.DEFAULT_BONUS, rounds - 1));
+  let cats = Array.isArray(d.cats) ? [...new Set(d.cats.filter((c) => typeof c === 'string' && PLAYABLE_CATS.has(c)))] : [];
+  if (cats.length >= PLAYABLE_CATS.size) cats = [];
+  return { rounds, bonus, cats };
+}
+
+/** Cuántas preguntas necesita una configuración y cuántas hay disponibles en las categorías elegidas. */
+function planInfo(cfg) {
+  const plan = levelPlan(cfg.rounds);
+  const slots = bonusSlots(cfg.rounds, cfg.bonus);
+  const sel = cfg.cats.length ? new Set(cfg.cats) : null;
+  const have = { facil: 0, medio: 0, final: 0, bonus: 0 };
+  BANK.forEach((q) => { if (!sel || sel.has(q.categoria)) have[q.level]++; });
+  return { rounds: cfg.rounds, bonus: slots.length, need: { ...plan, bonus: slots.length }, have };
+}
+
 /** Cuántas veces ha salido cada pregunta desde que arrancó el servidor (todas las salas). */
 const SEEN = new Map();
 const MAX_AVOID = 400;
@@ -219,11 +282,19 @@ module.exports = function attachTrivia(triviaIo) {
     }
   }
 
+  /** Aplica una configuración ya limpia: recalcula el orden de la partida y las categorías permitidas. */
+  function applyConfig(room, cfg) {
+    room.config = cfg;
+    room.steps = buildSteps(cfg);
+    room.catSet = cfg.cats.length ? new Set(cfg.cats) : null;
+  }
+
   function newRoom(mode, opts = {}) {
     const room = {
       code: makeCode(),
       mode,                         // 'multi' | 'solo'
       teams: !!opts.teams,          // true → cada «jugador» es un equipo con nombre
+      config: normalizeConfig(opts.config), // rondas, bonus y categorías elegidas
       avoid: opts.avoid || new Set(), // preguntas que este dispositivo ya vio en partidas anteriores
       hostToken: uid(12),
       hostSockets: new Set(),
@@ -246,6 +317,7 @@ module.exports = function attachTrivia(triviaIo) {
       lastActive: Date.now(),
     };
     rooms.set(room.code, room);
+    applyConfig(room, room.config);
     return room;
   }
 
@@ -293,12 +365,21 @@ module.exports = function attachTrivia(triviaIo) {
   /* ───────────── Banco: selección de preguntas ───────────── */
 
   function unusedPool(room, level) {
-    let pool = BANK.filter((q) => q.level === level && !room.used.has(q.id));
-    if (!pool.length) {
-      BANK.filter((q) => q.level === level).forEach((q) => room.used.delete(q.id));
-      pool = BANK.filter((q) => q.level === level);
+    const lvl = BANK.filter((q) => q.level === level);
+    const inSet = room.catSet ? lvl.filter((q) => room.catSet.has(q.categoria)) : lvl;
+    const fresh = (list) => list.filter((q) => !room.used.has(q.id));
+    // Si las categorías elegidas no alcanzan para el nivel, se completa con otras categorías
+    // antes de repetir una pregunta dentro de la misma partida.
+    const lists = inSet.length === lvl.length ? [lvl] : [inSet, lvl];
+    for (const list of lists) {
+      const p = fresh(list);
+      if (p.length) return p;
     }
-    return pool;
+    // Todo agotado: se reinicia el nivel, sin repetir justo la última pregunta que salió.
+    const all = lists[lists.length - 1];
+    all.forEach((q) => { if (q.id !== room.lastId) room.used.delete(q.id); });
+    const p = fresh(all);
+    return p.length ? p : all;
   }
 
   /** Prioridad de una pregunta: 0 = nunca vista. Las que este dispositivo ya vio van al final de la fila. */
@@ -330,6 +411,7 @@ module.exports = function attachTrivia(triviaIo) {
     if (!pool.length) return placeholderQuestion(level);
     const q = pick(leastSeen(room, pool));
     room.used.add(q.id);
+    room.lastId = q.id;
     SEEN.set(q.id, (SEEN.get(q.id) || 0) + 1);
     return prepareQuestion(q);
   }
@@ -424,8 +506,8 @@ module.exports = function attachTrivia(triviaIo) {
   function nextStep(room) {
     if (!room.players.length || room.players.every((p) => p.eliminated)) return finish(room);
     room.stepIdx++;
-    if (room.stepIdx >= STEPS.length) return finish(room);
-    const step = STEPS[room.stepIdx];
+    if (room.stepIdx >= room.steps.length) return finish(room);
+    const step = room.steps[room.stepIdx];
     if (step.kind === 'round') startCategory(room, step);
     else startBonusIntro(room, step);
   }
@@ -662,14 +744,17 @@ module.exports = function attachTrivia(triviaIo) {
     const step = room.step;
     const rank = rankings(room);
     const roundsDone = room.phase === 'final'
-      ? 8
-      : STEPS.slice(0, Math.max(0, room.stepIdx)).filter((s) => s.kind === 'round').length;
+      ? room.config.rounds
+      : room.steps.slice(0, Math.max(0, room.stepIdx)).filter((s) => s.kind === 'round').length;
     const pub = {
       code: room.code,
       mode: room.mode,
       teams: room.teams,
       phase: room.phase,
       stepIndex: room.stepIdx,
+      steps: room.steps.map((s) => (s.kind === 'round' ? String(s.n) : 'B')),
+      totalRounds: room.config.rounds,
+      config: room.config,
       stepKind: step ? step.kind : null,
       round: step && step.kind === 'round' ? step.n : null,
       bonusNo: step && step.kind === 'bonus' ? step.n : null,
@@ -814,7 +899,7 @@ module.exports = function attachTrivia(triviaIo) {
         if (prof.error) return ack({ ok: false, error: prof.error });
       }
       detach();
-      const room = newRoom(mode, { teams, avoid: cleanSeen(d.seen) });
+      const room = newRoom(mode, { teams, avoid: cleanSeen(d.seen), config: d.config });
       let player = null;
       if (prof) player = addPlayer(room, prof);
       attach(room, { isHost: true, player });
@@ -825,6 +910,11 @@ module.exports = function attachTrivia(triviaIo) {
       broadcast(room);
       if (mode === 'solo') startGame(room);
     });
+
+    /* ── Ajustes de partida (no necesitan sala) ── */
+
+    on('meta', (d, reply) => reply({ ok: true, categories: CATEGORY_META, limits: LIMITS }));
+    on('plan', (d, reply) => reply({ ok: true, ...planInfo(normalizeConfig(d)) }));
 
     on('room:peek', (d, ack) => {
       const room = rooms.get(String(d.code || '').toUpperCase().trim());
@@ -900,6 +990,14 @@ module.exports = function attachTrivia(triviaIo) {
       if (!room || room.phase !== 'lobby') return;
       if (!room.players.length) return toast('Necesitas al menos 1 jugador conectado');
       startGame(room);
+    });
+
+    on('host:config', (d, reply) => {
+      const room = hostRoom();
+      if (!room || (room.phase !== 'lobby' && room.phase !== 'final')) return reply({ ok: false, error: 'Los ajustes solo se cambian en la sala de espera' });
+      applyConfig(room, normalizeConfig(d));
+      broadcast(room);
+      reply({ ok: true });
     });
 
     on('host:skip', () => {
