@@ -215,7 +215,7 @@ input{font:inherit;color:inherit}
 @media (min-width:900px){.mine .handbox{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;padding-top:1.2rem}.mine .handbox .card{--cw:5.4rem}.mine .handbox>*:first-child{margin-left:auto}.mine .handbox>*:last-child{margin-right:auto}}
 
 /* ══════════ Modales y efectos ══════════ */
-.modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(3,5,18,.78);backdrop-filter:blur(.2rem);padding:1rem;animation:fadein .2s}
+.modal{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:rgba(3,5,18,.78);backdrop-filter:blur(.2rem);padding:1rem;animation:fadein .2s}
 @keyframes fadein{from{opacity:0}}
 .mbox{width:min(30rem,100%);max-height:92vh;overflow:auto;border-radius:1.4rem;padding:1.2rem;background:linear-gradient(180deg,#141c48,#0a1030);border:.18rem solid var(--Y);box-shadow:0 0 2.5rem rgba(255,210,31,.25);text-align:center}
 .mbox h3{font-family:var(--disp);font-weight:400;color:var(--Y);font-size:1.4rem;margin-bottom:.3rem}
@@ -1025,7 +1025,7 @@ function syncOver() {
     <div style="font-size:3.4rem">${w ? w.avatar : ''}</div>
     <div class="score">${rows.map((p) => `<div class="${p.id === pub.winner ? 'w' : ''}"><span class="av">${p.avatar}</span>${esc(p.name)}<b>${p.alive ? p.count + ' 🃏' : '💀'}</b></div>`).join('')}</div>
     <div class="row">${host ? '<button class="btn" data-act="again">🔁 REVANCHA</button>' : '<div class="waitmsg" style="font-size:1.1rem">Esperando revancha…</div>'}
-    <button class="btn ghost sm" data-act="${S.role === 'phone' ? 'leave' : 'exit'}">Salir</button></div></div>`;
+    <button class="btn ghost sm" data-act="${S.role === 'phone' ? 'leavenow' : 'exitnow'}">Salir</button></div></div>`;
   document.body.appendChild(ov);
 }
 
@@ -1109,6 +1109,8 @@ const ACT = {
   close() { confirmModal('¿Cerrar la sala?', 'Cerrar sala', () => leaveRoom('room:close')); },
   exit() { confirmModal('¿Salir de la partida?', 'Salir', () => leaveRoom('room:close')); },
   leave() { confirmModal('¿Salir de la sala?', 'Salir', () => leaveRoom('room:leave')); },
+  exitnow() { leaveRoom('room:close'); },
+  leavenow() { leaveRoom('room:leave'); },
   confirmyes() { const cb = pickCB; pickCB = null; closeModal(); if (cb) cb(); },
   async again() { const r = await emit('host:again', {}); if (!r.ok) toast(r.error || 'No se pudo reiniciar'); },
   async draw() { if (Date.now() < S.busyEnd) return; const r = await emit('draw', {}); if (!r.ok && r.error) toast(r.error); },
