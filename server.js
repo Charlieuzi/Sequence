@@ -5,6 +5,7 @@ app.use(express.static(path.join(__dirname,'public'),{etag:false,maxAge:0,setHea
 app.get('/sequence/',(q,r)=>q.originalUrl.split('?')[0].endsWith('/')?r.redirect(301,'/sequence'):r.sendFile(path.join(__dirname,'public','sequence.html')));
 app.get('/trivia/',(q,r)=>r.sendFile(path.join(__dirname,'public','trivia.html')));
 app.get('/uno/',(q,r)=>r.sendFile(path.join(__dirname,'public','uno.html')));
+app.get('/basta/',(q,r)=>r.sendFile(path.join(__dirname,'public','basta.html')));
 const ip=(Object.values(os.networkInterfaces()).flat().find(i=>i&&(i.family==='IPv4'||i.family===4)&&!i.internal)||{}).address||'localhost';
 const BOARD=`FREE 2S 3S 4S 5S 6S 7S 8S 9S FREE
 6C 5C 4C 3C 2C AH KH QH 10H 10S
@@ -266,4 +267,7 @@ require('./trivia-server')(io.of('/trivia'));
 // ── UNO No Mercy (Edición Expansión): namespace propio (/uno), aislado de Sequence y Trivia ──
 const unoIo=io.of('/uno');
 require('./uno-server')(unoIo);
+// ── ¡Basta! Caótico: namespace propio (/basta), aislado de Sequence, Trivia y UNO ──
+const bastaIo=io.of('/basta');
+require('./basta-server')(bastaIo);
 srv.listen(PORT,'0.0.0.0',()=>console.log(`Sequence listo: http://${ip}:${PORT}`));
